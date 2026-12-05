@@ -1,5 +1,14 @@
 [
   {
+    "title": "Fede, and the case for a smaller harness",
+    "source": "Agent harness · each::labs",
+    "category": "technical",
+    "date": "2026-12-05",
+    "href": "/notes/fede-smaller-harness/",
+    "external": false,
+    "summary": "A new paper says the best agent harness decides the least. How we apply that in production: small tasks, a short prompt, rules moved into tested code, approvals recorded in Slack, and evals for the harness itself."
+  },
+  {
     "title": "Agent dispatch lab",
     "source": "Open source · Exactly-once dispatch",
     "category": "technical",

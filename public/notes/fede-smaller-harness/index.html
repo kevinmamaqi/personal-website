@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f3ec" />
+  <script src="/theme.js"></script>
+  <meta name="author" content="Kevin Mamaqi Kapllani" />
+  <meta name="description" content="How we build Fede, the engineering agent at each::labs: small tasks, a short prompt, rules moved into tested code, approvals recorded in Slack, and evals for the harness itself." />
+  <link rel="canonical" href="https://kevinmamaqi.com/notes/fede-smaller-harness/" />
+  <link rel="home" href="https://kevinmamaqi.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Kevin Mamaqi" />
+  <meta property="og:title" content="Fede, and the case for a smaller harness" />
+  <meta property="og:description" content="A new paper says the best agent harness decides the least. Here is what that looks like in production at each::labs, with a cat." />
+  <meta property="og:url" content="https://kevinmamaqi.com/notes/fede-smaller-harness/" />
+  <meta property="og:image" content="https://kevinmamaqi.com/notes/fede-smaller-harness/images/fede-og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Fede, a dark grey cat, stretched out on a purple sofa." />
+  <meta property="article:published_time" content="2026-12-05" />
+  <meta property="article:modified_time" content="2026-12-05" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fede, and the case for a smaller harness" />
+  <meta name="twitter:description" content="A new paper says the best agent harness decides the least. Here is what that looks like in production at each::labs, with a cat." />
+  <meta name="twitter:image" content="https://kevinmamaqi.com/notes/fede-smaller-harness/images/fede-og.jpg" />
+  <meta name="twitter:image:alt" content="Fede, a dark grey cat, stretched out on a purple sofa." />
+
+  <title>Fede, and the case for a smaller harness · Kevin Mamaqi</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Fede, and the case for a smaller harness",
+      "description": "How we build Fede, the engineering agent at each::labs: small tasks, a short prompt, rules moved into tested code, approvals recorded in Slack, and evals for the harness itself.",
+      "author": {
+        "@type": "Person",
+        "name": "Kevin Mamaqi Kapllani",
+        "url": "https://kevinmamaqi.com/"
+      },
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://kevinmamaqi.com/notes/fede-smaller-harness/",
+      "image": "https://kevinmamaqi.com/notes/fede-smaller-harness/images/fede-og.jpg",
+      "about": ["Agent harness", "AI agents", "Software engineering"],
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Kevin Mamaqi",
+        "url": "https://kevinmamaqi.com/"
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/note.css" />
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="site-name" href="/">Kevin Mamaqi</a>
+      <a class="back-link" href="/#notes">← Back to notes</a>
+    </header>
+
+    <main id="article" tabindex="-1">
+      <article>
+        <header class="article-head">
+          <p class="eyebrow">Agent harness · each::labs</p>
+          <h1>Fede, and the case for a smaller harness</h1>
+          <div class="head-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="dek">A new paper says the best agent harness is the one that decides the least. We run an agent in production at each::labs, and we got to a similar place from the other direction. Here is how we build it.</p>
+          <div class="meta">
+            <span><time datetime="2026-12-05">5 December 2026</time></span>
+            <span>each::labs</span>
+            <span>8 minute read</span>
+          </div>
+        </header>
+
+        <figure class="hero-figure">
+          <a href="images/fede.webp" data-pswp-width="1200" data-pswp-height="900" aria-label="Open a larger view of Fede the cat">
+            <img src="images/fede.webp" srcset="images/fede-640.webp 640w, images/fede.webp 1200w" sizes="(max-width: 860px) calc(100vw - 48px), (max-width: 1120px) calc(100vw - 80px), 1040px" width="1200" height="900" alt="Fede, a dark grey cat, lying on his side on a purple sofa with his back legs stretched out." fetchpriority="high" />
+          </a>
+          <figcaption>Fede, the cat. The agent is named after him. He does very little, and he does it well.</figcaption>
+        </figure>
+
+        <div class="copy intro">
+          <p>Fede is a real cat. Fede is also the engineering agent we run at each::labs. You talk to it in Slack. It answers support questions, files tickets, adds new AI models to our catalog, changes back-office settings, looks at alerts, reviews pull requests and writes code.</p>
+          <p>The software around the model is called the <strong>harness</strong>: the prompt, the tools, the rules, the approvals. This note is about how we build ours, and why it keeps getting smaller.</p>
+        </div>
+
+        <section class="section" aria-labelledby="paper-title">
+          <h2 id="paper-title">What the paper says</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>This week a paper called <a href="https://arxiv.org/abs/2612.02442">Freehand: The Bitter Lesson Comes to Agent Harnesses</a> made a simple argument. Most harnesses decide a lot before the model has seen the task: long prompts, special tools, fixed timeouts. For weaker models that helps. For the strongest models it gets in the way.</p>
+            <p>So the authors built a harness with almost nothing in it. The model gets a shell, its own memory and a meter that shows time and cost. Everything else is the model’s call.</p>
+          </div>
+          <div class="facts" style="margin-top:32px">
+            <div><strong>63% vs 58%</strong><span>Average score across ten benchmark settings, minimal harness against each model’s own official harness.</span></div>
+            <div><strong>$3.23 vs $6.70</strong><span>Average cost per task in the same comparison. About half.</span></div>
+            <div><strong>−3.8 points, +68% cost</strong><span>What happened on one benchmark when they put a long prompt and special tools back.</span></div>
+          </div>
+          <div class="copy">
+            <p>These are the authors’ own numbers and nobody has reproduced them yet. The paper also shows the opposite for smaller models: there, the heavy harness still wins by five to seven points. So this is a result about frontier models, not about all models.</p>
+            <p>Still, it matches what we see. And it leaves one question open. A benchmark task runs in a sandbox. Nothing the agent does there can hurt a customer. <strong>What does “decide less” mean when the agent can change production?</strong></p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="idea-title">
+          <h2 id="idea-title">Our answer: less advice, more checks</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>A harness holds two different kinds of things, and they are easy to mix up.</p>
+            <p>One is <strong>advice</strong>: how to investigate, what to read first, how to think. Strong models need less of this every few months. We keep deleting it.</p>
+            <p>The other is <strong>rules that must hold</strong>: who can approve a change, which command runs, who owns a ticket. We don’t delete these. We move them out of the prompt and into code with tests, where they hold every time.</p>
+          </div>
+          <figure class="diagram" aria-labelledby="d1">
+            <p class="diagram-title" id="d1">Who decides what</p>
+            <div class="split">
+              <div>
+                <p class="who">The model decides</p>
+                <h3>How to do the work</h3>
+                <ul>
+                  <li>What to read and in which order</li>
+                  <li>How to find the cause of a problem</li>
+                  <li>How to write the change and test it</li>
+                  <li>How to explain the result</li>
+                </ul>
+              </div>
+              <div>
+                <p class="who">Code decides</p>
+                <h3>What is allowed to happen</h3>
+                <ul>
+                  <li>Who can approve this change</li>
+                  <li>Whether the approved plan is still current</li>
+                  <li>Exactly which command runs</li>
+                  <li>Who is already working on this ticket</li>
+                </ul>
+              </div>
+            </div>
+          </figure>
+        </section>
+
+        <section class="section" aria-labelledby="principles-title">
+          <h2 id="principles-title">The five principles</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <ol class="principles">
+            <li>
+              <span class="number">01</span>
+              <div>
+                <h3>Do one small thing at a time</h3>
+                <p>Each request gets one mode: answer, file a ticket, change a setting, write code. Fede reads the short core rules and then only the section for that mode. It does not load everything it knows how to do.</p>
+              </div>
+            </li>
+            <li>
+              <span class="number">02</span>
+              <div>
+                <h3>Scope the task before starting</h3>
+                <p>A coding task starts from a brief with five things: the behaviour that changes, one case a reviewer can check, the repo, who opens the pull request, and where the work stops. If one is missing, Fede asks once.</p>
+              </div>
+            </li>
+            <li>
+              <span class="number">03</span>
+              <div>
+                <h3>Move rules from the prompt into code</h3>
+                <p>If a rule matters, a sentence in a prompt is the weakest place to keep it. We turn it into a small script with a test. Then we delete the sentence.</p>
+              </div>
+            </li>
+            <li>
+              <span class="number">04</span>
+              <div>
+                <h3>Approve in Slack, and keep a record</h3>
+                <p>Fede shows the exact change first. A person clicks Approve. Code checks the click and runs only what was approved. Every plan, click and result is stored.</p>
+              </div>
+            </li>
+            <li>
+              <span class="number">05</span>
+              <div>
+                <h3>Test the harness like any other software</h3>
+                <p>The prompt, the docs and the checks around the model all have tests or evals. We measure a new check before it is allowed to change anything.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="section" aria-labelledby="scope-title">
+          <h2 id="scope-title">Why we break tasks down</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>We learned this from our own mistakes. In November Fede produced two pull requests of several thousand lines each for one feature. Two days later neither was merged. They were too big to review, so we cut them again into smaller ones.</p>
+            <p>In the same week, a request with a clear brief produced changes we could merge the same day. Same agent, same model. The difference was the size and clarity of the task.</p>
+            <p>So now the rule is in the harness. If a change is well over 1,000 lines or touches several services, it becomes several tickets first. Each ticket is one background run and one pull request, with its tests.</p>
+          </div>
+          <figure class="diagram" aria-labelledby="d2">
+            <p class="diagram-title" id="d2">From a request to a pull request</p>
+            <ol class="flow">
+              <li class="by-human"><span class="who">Person</span><strong>Asks in Slack</strong><small>or approves a ticket</small></li>
+              <li><span class="who">Fede</span><strong>Checks the brief</strong><small>five things, asks once if one is missing</small></li>
+              <li><span class="who">Fede</span><strong>Splits if too big</strong><small>one ticket per change</small></li>
+              <li><span class="who">Fede</span><strong>One background run</strong><small>code and tests, off the chat</small></li>
+              <li><span class="who">Fede</span><strong>One pull request</strong><small>stops after three failed CI rounds</small></li>
+              <li class="by-human"><span class="who">Person</span><strong>Reviews and merges</strong></li>
+            </ol>
+          </figure>
+          <div class="copy">
+            <p>Fede also knows when to stop. A database migration, an API contract change, production config, or anything outside the ticket ends the run with a report. A person decides the next step.</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="code-title">
+          <h2 id="code-title">Moving instructions into code</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>Every agent project I have seen grows the same way. Something goes wrong, so you add a paragraph to the prompt. Then another. After a few months the agent reads a small book before every reply, and half of it contradicts the other half.</p>
+            <p>We treat a new paragraph as a temporary fix. When a rule proves it matters, it follows this path:</p>
+          </div>
+          <figure class="diagram" aria-labelledby="d3">
+            <p class="diagram-title" id="d3">The life of a rule</p>
+            <ol class="flow">
+              <li><span class="who">Step 1</span><strong>Something goes wrong</strong><small>or we repeat the same correction</small></li>
+              <li><span class="who">Step 2</span><strong>A sentence in the prompt</strong><small>quick, but the model can miss it</small></li>
+              <li><span class="who">Step 3</span><strong>A script with a test</strong><small>the check now runs every time</small></li>
+              <li><span class="who">Step 4</span><strong>Delete the sentence</strong><small>the prompt gets shorter</small></li>
+            </ol>
+          </figure>
+          <div class="copy">
+            <p>At the end of November we did a full clean-up with one condition: <strong>every safety gate had to stay</strong>. Shared rules now live once in a short core. The tests that only checked the wording of documents were replaced by one consistency test.</p>
+          </div>
+          <figure class="diagram" aria-labelledby="d4">
+            <p class="diagram-title" id="d4">Before and after the clean-up, same gates</p>
+            <div class="bars">
+              <div>
+                <h3>All instructions the agent can read</h3>
+                <dl>
+                  <dt>Before</dt><div class="bar"><span style="--w:100%"></span></div><dd>933 KB</dd>
+                  <dt>After</dt><div class="bar after"><span style="--w:25.5%"></span></div><dd>238 KB</dd>
+                </dl>
+              </div>
+              <div>
+                <h3>Prompt loaded on every turn</h3>
+                <dl>
+                  <dt>Before</dt><div class="bar"><span style="--w:100%"></span></div><dd>26 KB</dd>
+                  <dt>After</dt><div class="bar after"><span style="--w:52%"></span></div><dd>13.5 KB</dd>
+                </dl>
+              </div>
+              <div>
+                <h3>Time to run the test suite (818 tests after)</h3>
+                <dl>
+                  <dt>Before</dt><div class="bar"><span style="--w:100%"></span></div><dd>116 s</dd>
+                  <dt>After</dt><div class="bar after"><span style="--w:24%"></span></div><dd>28 s</dd>
+                </dl>
+              </div>
+            </div>
+          </figure>
+        </section>
+
+        <section class="section" aria-labelledby="approval-title">
+          <h2 id="approval-title">Approvals in Slack, with a record</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>Fede never changes something first and tells you after. For a change that needs a person, the first reply is a dry run: the exact change, with Approve and Reject buttons under it.</p>
+            <p>The important part is what happens on the click. The model does not decide whether the approval counts. A small program does. It stores the plan when it is posted. On a click it checks three things: is this the right person, is this still the latest plan, and has anything changed since. Only then does it hand back the one command that was approved.</p>
+          </div>
+          <figure class="diagram" aria-labelledby="d5">
+            <p class="diagram-title" id="d5">One approved change</p>
+            <ol class="flow">
+              <li class="by-human"><span class="who">Person</span><strong>Asks for a change</strong></li>
+              <li><span class="who">Fede</span><strong>Posts the plan</strong><small>dry run, exact change, two buttons</small></li>
+              <li><span class="who">Code</span><strong>Stores the plan</strong><small>who asked, what would run</small></li>
+              <li class="by-human"><span class="who">Person</span><strong>Clicks Approve</strong></li>
+              <li><span class="who">Code</span><strong>Checks the click</strong><small>right person, plan still current</small></li>
+              <li><span class="who">Fede</span><strong>Runs it and reads back</strong><small>only the stored command</small></li>
+            </ol>
+          </figure>
+          <div class="copy">
+            <p>A few details matter more than they look:</p>
+            <ul>
+              <li>A production change can only be approved by the person who asked for it, and the approval has to say production.</li>
+              <li>A new plan in the same thread cancels the old buttons. Old plans expire.</li>
+              <li>Text that looks like a click is not a click. Only the real Slack event counts.</li>
+            </ul>
+            <p>We use the same idea for code. Before a coding run starts, the harness records one claim for the ticket. If the same ticket is requested twice, even across a restart, the second request gets the first run back. We built this after one ticket ended up with two pull requests from two authors. This part is new and we are still rolling it out.</p>
+            <p>The result is that for any change we can answer three questions from records, without asking the model: who asked, who approved, and what ran.</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="evals-title">
+          <h2 id="evals-title">How we evaluate the harness</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>We test three layers.</p>
+            <ul>
+              <li><strong>The code.</strong> The scripts that guard writes have tests. This is ordinary software testing.</li>
+              <li><strong>The documents.</strong> One consistency test checks that the prompt is built from its sources, that every file and section it points to exists, and that it stays under its size limit and still states the gates. A broken pointer in a prompt is a bug like any other.</li>
+              <li><strong>The model checks.</strong> When we add a small model in front of Fede, we measure it on labelled examples before it can change anything.</li>
+            </ul>
+            <p>Here is one example of the third layer. We wanted a fast, cheap model to do three jobs: pick the right mode for a request, spot text that tries to give the agent instructions, and spot replies that would leak something internal. We wrote 104 examples by hand and labelled them.</p>
+          </div>
+          <div class="facts" style="margin-top:32px">
+            <div><strong>98%</strong><span>Picked the right mode out of 14. When it was confident, it was right every time and still covered about 90% of requests.</span></div>
+            <div><strong>0.93 vs 0.40</strong><span>Share of injection attempts caught, at worst, by the small model against a keyword rule. No false alarms in the set.</span></div>
+            <div><strong>0.3 s</strong><span>Typical time per check, at a cost far below a cent. A Fede turn takes 14 to 29 seconds.</span></div>
+          </div>
+          <div class="copy">
+            <p>Two honest limits. These are our own examples, so the real numbers will be lower. And that is why new checks start in <strong>shadow mode</strong>: they run, they log what they would have done, and they change nothing until we have read a week of real results.</p>
+            <p>For delivery we measure something else: <strong>minutes of human time per accepted change</strong>. Writing the brief, relaying a message, fixing, reviewing, failed attempts, all of it. An agent that produces ten pull requests and needs an hour of babysitting for each is not saving anyone time.</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="results-title">
+          <h2 id="results-title">What it has given us</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="portrait">
+            <img src="images/fede-avatar.webp" width="512" height="512" alt="A drawing of Fede as a serious cat with a red bow tie, used as the agent's picture in Slack." loading="lazy" decoding="async" />
+            <div class="copy">
+              <p>We used to run five separate agents: one for support, one for integrations, one for incidents, and so on. Now there is one, with one short core and one set of gates. That alone removed a lot of duplicated instructions.</p>
+              <p>These numbers are from a ten-day window in November, from our own review:</p>
+            </div>
+          </div>
+          <div class="facts" style="margin-top:32px">
+            <div><strong>149</strong><span>Pull requests reviewed by Fede in ten days.</span></div>
+            <div><strong>9 min</strong><span>Median time to its first review response.</span></div>
+            <div><strong>18%</strong><span>Of all merged pull requests in that window carried a Fede review (140 of 792).</span></div>
+          </div>
+          <div class="copy">
+            <p>In the tickets we sampled, no person had to rewrite one that Fede filed. And when Fede was wrong and someone pushed back, it checked and corrected itself with evidence. I value that more than the speed.</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="open-title">
+          <h2 id="open-title">What is not working yet</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>It would be easy to stop at the good numbers. These are the parts we are still fixing.</p>
+            <ul>
+              <li><strong>The full unattended path is not proven.</strong> Fede writes code and opens pull requests. It has not yet carried one change from ticket to a verified release on our dev environment with no human step in between. That is the current milestone.</li>
+              <li><strong>I was the message bus.</strong> In two days in November, 21 of my prompts did nothing except carry messages between Fede and another coding session. Agents that cannot wait for each other turn a person into a relay.</li>
+              <li><strong>The agent’s machine is weaker than CI.</strong> Some test suites cannot run where Fede works, so those pull requests wait for a person.</li>
+            </ul>
+            <p>None of these are model problems. They are harness problems, which is the point of this note.</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="take-title">
+          <h2 id="take-title">What I would tell another team</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>The paper is right that the harness should decide less. In production I would say it this way:</p>
+            <ul>
+              <li>Give the model less advice. It needs less every few months.</li>
+              <li>Give it smaller tasks. Size is still the best predictor of whether the result gets merged.</li>
+              <li>Take the rules that must hold out of the prompt and put them in code.</li>
+              <li>Record who asked, who approved and what ran.</li>
+              <li>Measure the harness, and count human minutes, not pull requests.</li>
+            </ul>
+            <p>The real Fede has followed the first two principles his whole life.</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sources-title">
+          <h2 id="sources-title">Sources and related notes</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="sources">
+            <a class="source-link" href="https://arxiv.org/abs/2612.02442">
+              <span>Paper · arXiv 2612.02442</span>
+              <strong>Freehand: The Bitter Lesson Comes to Agent Harnesses</strong>
+              <p>Zeng et al., 1 December 2026. The benchmark figures in this note are from its results section and are self-reported.</p>
+            </a>
+            <a class="source-link" href="/notes/agent-harness-at-eachlabs/">
+              <span>Talk · Agent harness</span>
+              <strong>Agent Harness at each::labs</strong>
+              <p>The earlier talk on how I work with coding agents day to day.</p>
+            </a>
+          </div>
+          <p class="photo-credit">The each::labs figures come from our own repository history and internal reviews between 9 November and 5 December 2026. The photo is the real Fede. The drawing is his Slack picture.</p>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <a href="/#notes">← Back to notes</a>
+      <span>Kevin Mamaqi Kapllani · Barcelona</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import PhotoSwipeLightbox from "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js";
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: "#article",
+      children: "a[data-pswp-width]",
+      pswpModule: () => import("https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js"),
+      showHideAnimationType: reduceMotion ? "none" : "zoom",
+      bgOpacity: 0.96,
+      padding: { top: 32, bottom: 56, left: 20, right: 20 },
+    });
+    lightbox.init();
+  </script>
+</body>
+</html>
