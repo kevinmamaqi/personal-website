@@ -7,6 +7,9 @@
 // Public scale uses Kevin's approved monthly execution and catalog figures
 // (catalog updated to 800+ models on 30 October 2026).
 // Keep internal migration and test measurements qualitative.
+// 5 December 2026: the hero leads with agent-native engineering (harness and
+// verification) instead of routing, and the contact aims at engineering
+// leadership roles. Team numbers stay limited to verified public facts.
 export const LINKS = {
   linkedin: "https://www.linkedin.com/in/kevinmamaqi",
   github: "https://github.com/kevinmamaqi",
@@ -22,8 +25,8 @@ export const NAV = [
   { label: "Contact", href: "#contact" },
 ];
 
-export const HEADLINE = "Hi, I’m Kevin. I make 800+ AI models behave like one product.";
-export const DESCRIPTION = "Hi, I’m Kevin. I make 800+ AI models behave like one product: engineering manager at Eachlabs, where my team builds the APIs, the MCP server and the interface for agents and humans alike.";
+export const HEADLINE = "Hi, I’m Kevin. I lead engineering teams that ship with agents, and I build the checks that keep them reliable.";
+export const DESCRIPTION = "Hi, I’m Kevin. I lead engineering teams that ship with agents, and I build the checks that keep them reliable. Engineering manager at Eachlabs, where my team builds the APIs, the MCP server and the interface for agents and humans alike.";
 export const TITLE = "Kevin Mamaqi Kapllani — Engineering Manager / Tech Lead · Barcelona";
 export const REVIEW_NOTES = [
   "paper links for the 2026 research manuscripts",
@@ -58,14 +61,16 @@ export const PROJECTS = [
     role: EACHLABS.role,
     period: EACHLABS.dates,
     earlier: `${EACHLABS.earlierRole} · ${EACHLABS.earlierDates} — ${EACHLABS.earlierSummary}`,
-    summary: "I lead a team of five and own the systems that run millions of AI jobs a month.",
+    summary: "I lead a team of five engineers that ships with coding agents, and I own the systems that run millions of AI jobs a month.",
     points: [
+      "Lead a team of five engineers: set the engineering standards and mentor the team while staying hands-on in the code",
+      "Built the harness our coding agents work in: specs, reusable validation contracts and independent verification before human review; team delivery throughput and deployment frequency went up",
+      "Moved provider integrations from hand-written code to spec-driven definitions, cutting integration time from hours to minutes",
       "Execution & Routing Engines, handling dozens of millions of executions/month, with peaks of thousands per minute, across 800+ models and dozens of providers",
       "Exactly-once dispatch through a versioned gRPC handshake and idempotent request handling, verified with concurrent calls and failure-injection tests",
       "Migrated a large execution store to Aurora through a controlled production cutover, preserving data integrity while improving reliability and throughput",
       "Resilience layer — bulkheads, circuit breakers, graceful drain and automatic multi-provider fallback to recover from provider and edge failures",
       "Built the new backend foundation: backend services and the AWS CDK platform, with production alerts and dashboards managed as code",
-      "Spec → execute → verify delivery system with reusable validation contracts and production Slack agents; increased team delivery throughput and deployment frequency",
     ],
     stack: "Go · TypeScript · gRPC · GraphQL · PostgreSQL/Aurora · Redis · SQS · AWS CDK · Grafana · OpenTelemetry",
   },
