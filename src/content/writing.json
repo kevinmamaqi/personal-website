@@ -1,5 +1,14 @@
 [
   {
+    "title": "Agent dispatch lab",
+    "source": "Open source · Exactly-once dispatch",
+    "category": "technical",
+    "date": "2026-10-16",
+    "href": "https://github.com/kevinmamaqi/agent-dispatch-lab",
+    "external": true,
+    "summary": "A deterministic, offline Go lab for dispatch failure semantics: retries, idempotent effects, recovery and billing, with the numbers to compare them."
+  },
+  {
     "title": "San Francisco Tech Week",
     "source": "Field notes · Agent infrastructure",
     "category": "technical",
