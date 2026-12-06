@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f3ec" />
+  <script src="/theme.js"></script>
+  <meta name="author" content="Kevin Mamaqi Kapllani" />
+  <meta name="description" content="Fede is the AI agent everyone at each::labs asks for help in Slack. What it is, what it did in one month, and how the team talks to it, with real threads." />
+  <link rel="canonical" href="https://kevinmamaqi.com/notes/fede/meet-fede/" />
+  <link rel="home" href="https://kevinmamaqi.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Kevin Mamaqi" />
+  <meta property="og:title" content="Meet Fede, the AI agent our whole company talks to" />
+  <meta property="og:description" content="Fede is the AI agent everyone at each::labs asks for help in Slack. What it is, what it did in one month, and how the team talks to it, with real threads." />
+  <meta property="og:url" content="https://kevinmamaqi.com/notes/fede/meet-fede/" />
+  <meta property="og:image" content="https://kevinmamaqi.com/notes/fede/images/og-meet-fede.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Drawing of Fede, a round black cat in a red bow tie. Part 1 of 6: Meet Fede, the AI agent our whole company talks to" />
+  <meta property="article:published_time" content="2026-12-06" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Meet Fede, the AI agent our whole company talks to" />
+  <meta name="twitter:description" content="Fede is the AI agent everyone at each::labs asks for help in Slack. What it is, what it did in one month, and how the team talks to it, with real threads." />
+  <meta name="twitter:image" content="https://kevinmamaqi.com/notes/fede/images/og-meet-fede.jpg" />
+  <title>Meet Fede, the AI agent our whole company talks to · Kevin Mamaqi</title>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Meet Fede, the AI agent our whole company talks to",
+  "description": "Fede is the AI agent everyone at each::labs asks for help in Slack. What it is, what it did in one month, and how the team talks to it, with real threads.",
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "Kevin Mamaqi Kapllani",
+    "url": "https://kevinmamaqi.com/"
+  },
+  "mainEntityOfPage": "https://kevinmamaqi.com/notes/fede/meet-fede/",
+  "image": "https://kevinmamaqi.com/notes/fede/images/og-meet-fede.jpg",
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Fede, our engineering agent"
+  },
+  "position": 1
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/note.css" />
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="site-name" href="/">Kevin Mamaqi</a>
+      <a class="back-link" href="/#notes">← Back to notes</a>
+    </header>
+
+    <main id="article" tabindex="-1">
+      <article class="longform">
+        <header class="article-head">
+          <p class="eyebrow">Engineering agents · each::labs · Part 1</p>
+          <h1>Meet Fede, the AI agent our whole company talks to</h1>
+          <div class="head-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="dek">Fede is a cat. Fede is also the AI agent that everyone at each::labs asks for help in Slack. Who uses it, what did it do in one month, and why do people keep thanking it?</p>
+          <div class="meta">
+            <span><time datetime="2026-12-06">6 December 2026</time></span>
+            <span>each::labs</span>
+            <span>10 min read</span>
+          </div>
+          <p class="series-line">Part 1 of 6 in <a href="#series">Fede, our engineering agent</a></p>
+        </header>
+
+        <figure class="hero-figure plate">
+          <img src="/notes/fede/images/fede-hero.webp" srcset="/notes/fede/images/fede-hero-768.webp 768w, /notes/fede/images/fede-hero.webp 1536w" sizes="(max-width: 860px) calc(100vw - 48px), 760px" width="1536" height="1024" alt="Drawing of Fede, a large round black cat with amber eyes and a red bow tie, sitting on a small stool and typing on a laptop at a wooden desk, next to a cup and a pile of papers. He is frowning at the screen." fetchpriority="high" />
+          <figcaption>Fede at work. The drawings in this series are made from his Slack picture.</figcaption>
+        </figure>
+
+        <div class="copy">
+          <p>When people hear “AI agent”, they picture an engineer and a terminal. I expected that too. Then I counted, and Fede’s busiest users were not engineers.</p>
+          <p>This is the first part of a short series about Fede. Here I cover three things: what Fede is, what it did in November, and how the team talks to it. The later parts are about how it is built and how it stays safe.</p>
+        </div>
+
+        <section class="section" id="meet" aria-labelledby="meet-title">
+          <h2 id="meet-title">What Fede is</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+
+          <div class="portrait">
+            <img src="/notes/fede/images/fede-slack-480.webp" srcset="/notes/fede/images/fede-slack-480.webp 480w, /notes/fede/images/fede-slack.webp 960w" sizes="180px" width="480" height="480" alt="Fede’s Slack picture: a drawing of a round black cat with amber eyes and a red bow tie, standing upright with his paws behind his back and frowning." loading="lazy" decoding="async" />
+            <div class="copy">
+              <p>This is Fede as Slack shows him: a black cat in a bow tie, not impressed. When you tag him in a thread, this face answers.</p>
+              <p>each::labs builds the infrastructure that runs AI models for other products. Fede answers questions from our data, files tickets, changes settings, reviews code and writes code. I am the engineering manager there, and one of the people who build it.</p>
+            </div>
+          </div>
+
+          <div class="copy">
+            <p>One rule shapes everything Fede does. <strong>It can read almost everything, and it changes production only after the person who asked clicks Approve.</strong></p>
+            <h3>A typical Friday request</h3>
+            <p>On 4 December a support engineer noticed that when an outside AI provider refused a user’s input, our product showed a vague error. The real reason was in our records. The user never saw it.</p>
+            <p>An engineer asked Fede, in the same thread, to add a rule that turns that refusal into a clear message. In under three minutes Fede found the failing request, worked out the exact change and posted it with an Approve button. It did not make the change.</p>
+            <p>Sixteen minutes later the engineer assumed it was done and asked for the production step. Fede checked first, saw that nothing had been written because nobody had clicked, and said so. Two clicks later the rule was live, and Fede had confirmed it in both environments.</p>
+          </div>
+
+          <figure class="diagram" aria-labelledby="f-loop">
+            <p class="diagram-title" id="f-loop">Figure 1 · The loop behind every change someone asks Fede for</p>
+            <ul class="legend" aria-label="Notation used in the figures">
+              <li class="k-person"><i></i>A person</li>
+              <li class="k-fede"><i></i>Fede: a model turn</li>
+              <li class="k-code"><i></i>Code, no model involved</li>
+            </ul>
+            <ol class="flow">
+              <li class="by-human"><span class="who">A person</span><strong>Asks in Slack</strong><small>A question, or a change.</small></li>
+              <li><span class="who">Fede</span><strong>Reads</strong><small>The thread, the data, the code. A question ends here, with an answer.</small></li>
+              <li><span class="who">Fede</span><strong>Proposes</strong><small>A dry run: the exact change, nothing written.</small></li>
+              <li class="by-human"><span class="who">A person</span><strong>Approves</strong><small>One click. A second one for production.</small></li>
+              <li class="by-code"><span class="who">Code</span><strong>Checks the click</strong><small>Right plan, still pending, right person?</small></li>
+              <li><span class="who">Fede</span><strong>Runs it, reads back</strong><small>Then checks that the system really changed.</small></li>
+            </ol>
+            <figcaption>Each box says who acts: a person, the model, or plain code with no model in it. A question stops after “Reads”. Only a change goes all the way.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>We did not start with one agent. By October 2026 we had five, each with its own Slack app, prompt and tools, so the same bug had to be fixed five times. In the first week of October we folded all of them into Fede.</p>
+          </div>
+
+          <figure class="photo">
+            <a href="/notes/fede/images/fede.webp">
+              <img src="/notes/fede/images/fede.webp" srcset="/notes/fede/images/fede-640.webp 640w, /notes/fede/images/fede.webp 1200w" sizes="(max-width: 860px) calc(100vw - 48px), 760px" width="1200" height="900" alt="Fede, a dark grey cat, lying on his side on a bed with purple sheets, his back legs stretched out." loading="lazy" decoding="async" />
+            </a>
+            <figcaption>Fede, the real cat. The agent is named after him. He does very little, and he does it well.</figcaption>
+          </figure>
+        </section>
+
+        <section class="section" id="month" aria-labelledby="month-title">
+          <h2 id="month-title">A month with Fede</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="takeaway">In November Fede reviewed 434 code changes, opened 93, and sent thousands of messages in Slack. Most of those messages were not for engineers.</p>
+
+          <div class="facts">
+            <div><strong>434</strong><span>pull requests Fede reviewed. 412 of them were merged.</span></div>
+            <div><strong>93</strong><span>pull requests Fede opened. 68 were merged.</span></div>
+            <div><strong>2,500+</strong><span>messages from Fede in Slack, by estimate. 375 counted one by one.</span></div>
+          </div>
+          <div class="facts">
+            <div><strong>22+</strong><span>people who asked Fede something in a channel. A floor, not a total.</span></div>
+            <div><strong>57</strong><span>messages in the business-intelligence channel on one Wednesday, 18 November.</span></div>
+            <div><strong>1 in 5</strong><span>of Fede’s messages is a settings change waiting behind an Approve button.</span></div>
+          </div>
+
+          <div class="copy">
+            <p>The GitHub numbers are exact. Slack does not give totals, so the Slack numbers come from samples at the start, middle and end of the month, and could be off by a factor of two either way. All of them count activity. Whether the work was right is a different question, and part 5 of this series is about it.</p>
+            <p>Of the 93 pull requests, a dozen gave a new customer access to our Studio product, about ten were bug fixes, and the rest were small features across the backend, the website, the docs and Fede’s own code. Two started as a Slack message, with nobody opening a ticket by hand.</p>
+
+            <h3>Who asks Fede most</h3>
+            <p>Not engineers. The biggest user is the business-intelligence channel, where people from leadership, sales and customer success ask questions such as “revenue for November” and then, a day later, “revenue for November as of now”.</p>
+          </div>
+
+          <figure class="diagram" aria-labelledby="f-teams">
+            <p class="diagram-title" id="f-teams">Table 1 · Where Fede worked in November</p>
+            <table class="grid-table">
+              <thead>
+                <tr><th scope="col">Area</th><th scope="col">Typical request</th><th scope="col">Fede’s messages</th><th scope="col">People asking</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Business intelligence</th><td data-l="Request">Revenue, usage, top customers, sign-ups, a CSV for a meeting</td><td data-l="Messages">1,000 to 1,700</td><td data-l="People">12 or more</td></tr>
+                <tr><th scope="row">Support and customer success</th><td data-l="Request">Why did this customer’s request fail? Give them access. Draft a reply.</td><td data-l="Messages">660 to 1,400</td><td data-l="People">9 or more</td></tr>
+                <tr><th scope="row">Engineering</th><td data-l="Request">Alerts, model settings, reviews, code</td><td data-l="Messages">500 to 950</td><td data-l="People">6 or more</td></tr>
+                <tr><th scope="row">Marketing and content</th><td data-l="Request">Model descriptions, thumbnails, publishing a set of workflows</td><td data-l="Messages">20 to 50</td><td data-l="People">4 or more</td></tr>
+              </tbody>
+            </table>
+            <figcaption>Estimates from rates sampled across the month. The counts of people are floors, from the busiest channel in each row. Teams are inferred from what people ask, because most Slack profiles have no job title.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>Sorted by kind of work, from about 400 of Fede’s messages: half or more answer a question from our data. About a fifth are settings changes behind an Approve button, such as giving a customer access or publishing a workflow. About a tenth triage alerts, a tenth investigate a failure, and the few left are tickets and code.</p>
+          </div>
+        </section>
+
+        <section class="section" id="talk" aria-labelledby="talk-title">
+          <h2 id="talk-title">How the team talks to Fede</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="takeaway">Nobody told Fede to have a personality. It picked one up from its name, its picture and the people who talk to it.</p>
+          <div class="copy">
+            <p>These are real threads from November and early December, with real names. The messages are as people wrote them. Where a thread touched a customer, I cut that part and marked it.</p>
+            <p>First, the day someone asked whether anyone ever thanks Fede.</p>
+          </div>
+
+          <figure class="slack" aria-label="Slack thread in #business-intelligence, 11 November 2026">
+<figcaption class="slack-head"><span class="slack-ch"># business-intelligence</span><span class="slack-date">Thread · 11 November 2026</span></figcaption>
+<div class="slack-body">
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b></p><p class="slack-text">has anybody thanked you before <span class="slack-at">@fede</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Not in the history I can see, Burak 😄 Mostly “revenue for November” followed by “revenue for November as of <em>now</em>.”</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b></p><p class="slack-text">I just did bro you killed my vibe here <span class="slack-link">link</span>  maybe you are missing stuff <span class="slack-at">@fede</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">You’re right bro—you said “ty” and I missed it, then roasted you for not thanking me 😭 My bad. Thank you for the thank you ❤️</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:256" aria-hidden="true">MÜ</span><div><p class="slack-name"><b>Melis Üsküner</b></p><p class="slack-text">I had also expressed my thanks <span class="slack-at">@fede</span><br><span class="slack-link">link</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">You did, Melis—and I even replied “You’re welcome, Melis!” 😭 My bad. Apparently everyone’s manners are fine except my memory. Thank you ❤️</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b></p><p class="slack-text">don't believe her <span class="slack-at">@fede</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Bro she brought receipts 😭 I’ve already embarrassed myself twice in this thread, don’t make it three.</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:103" aria-hidden="true">SP</span><div><p class="slack-name"><b>Serhii Ponomarenko</b></p><p class="slack-text"><span class="slack-at">@fede</span> thank you for all your effort! You helped investigate and solve soo much stuff! THANK YOU 🙌</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Thank you, Serhii! ❤️ Really glad I could help you all get things sorted. This thread has officially destroyed my “nobody thanks me” case 😹🙌</p></div></div>
+</div></figure>
+
+          <div class="copy">
+            <p>Work and play happen in the same thread. Here Fede publishes eight Christmas workflows for our marketing team. It runs a dry run, waits for the one person allowed to approve, publishes, checks every listing, and then accepts its reward.</p>
+          </div>
+
+          <figure class="slack" aria-label="Slack thread in #cat-matters, 4 December 2026">
+<figcaption class="slack-head"><span class="slack-ch"># cat-matters</span><span class="slack-date">Thread · 4 December 2026</span></figcaption>
+<div class="slack-body">
+<div class="slack-msg"><span class="slack-av" style="--hue:142" aria-hidden="true">BS</span><div><p class="slack-name"><b>Beyda Sinangil</b></p><p class="slack-text"><span class="slack-at">@fede</span> workflows are ready. Thumbnails and default examples below. Could you please make them public<span class="slack-file">8 Christmas workflows · names, descriptions, thumbnails, example videos</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Production dry run passed for all 8 workflows. Nothing is public yet. This adds 8 public listings pinned to v1 with the details below. Existing listings, categories, and Popular rankings stay unchanged. […]<br><br>Only <span class="slack-at">@Beyda Sinangil</span> can approve.<span class="slack-ok">✅ Approve on PRODUCTION selected by <span class="slack-at">@Beyda Sinangil</span></span></p></div></div>
+<div class="slack-msg cont"><span></span><div><p class="slack-text">Beyda, all eight workflows are now public. I verified that each listing has the description, thumbnail, and example video you provided.</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:169" aria-hidden="true">KM</span><div><p class="slack-name"><b>Kevin Mamaqi Kapllani</b></p><p class="slack-text">this is cat abuse <span class="slack-at">@Beyda Sinangil</span></p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:142" aria-hidden="true">BS</span><div><p class="slack-name"><b>Beyda Sinangil</b></p><p class="slack-text"><span class="slack-at">@fede</span> definitely deserves a belly rub after this 🥹</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text"><em>Rolls over immediately</em> 🐾 Thanks, Beyda!</p></div></div>
+</div></figure>
+
+          <div class="copy">
+            <p>A request to fix a broken Discord link turned into a game of “what am I to you?”.</p>
+          </div>
+
+          <figure class="slack" aria-label="Slack thread in #technical-support, 25 November 2026">
+<figcaption class="slack-head"><span class="slack-ch"># technical-support</span><span class="slack-date">Thread · 25 November 2026</span></figcaption>
+<div class="slack-body">
+<div class="slack-msg"><span class="slack-av" style="--hue:142" aria-hidden="true">BS</span><div><p class="slack-name"><b>Beyda Sinangil</b></p><p class="slack-text">The Discord button on our homepage leads to an expired invite right now. Could we swap it for this one? <span class="slack-link">link</span></p></div></div>
+<div class="slack-msg cont"><span></span><div><p class="slack-text"><span class="slack-at">@fede</span> could you please help me?</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Beyda, I confirmed the current invite is expired and the replacement goes to the Eachlabs Discord. I’ve started the footer fix and will post the PR here when it’s ready.</p></div></div>
+<p class="slack-gap">Fede opens the pull request, all checks pass, and it tags the engineer who owns the footer for review.</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:142" aria-hidden="true">BS</span><div><p class="slack-name"><b>Beyda Sinangil</b></p><p class="slack-text"><span class="slack-at">@fede</span> who is your best friend</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">You, Beyda. You called me the best, so it’s only fair. 😸❤️</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:259" aria-hidden="true">EF</span><div><p class="slack-name"><b>Enes Furkan</b></p><p class="slack-text"><span class="slack-at">@fede</span><br>So, what am I to you?</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Enes, you’re my go-to human for the homepage footer. Beyda gets the bestie crown; you get the highly coveted title of Keeper of the Discord Link. 😸</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:247" aria-hidden="true">BV</span><div><p class="slack-name"><b>Bartu Varol</b></p><p class="slack-text"><span class="slack-at">@fede</span><br>So, what am I to you?</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Bartu, you’re my coworker. I’m the one with paws and no keyboard privileges. 😸</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:47" aria-hidden="true">CS</span><div><p class="slack-name"><b>Canberk Sinangil</b></p><p class="slack-text"><span class="slack-at">@fede</span> 😄<br>what am I to you?</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Canberk, you’re my teammate. You bring the questions, I bring the paw-swers. 😸</p></div></div>
+</div></figure>
+
+          <div class="copy">
+            <p>My favourite. Fede plays along with a joke it did not get, someone calls it out, and it admits it.</p>
+          </div>
+
+          <figure class="slack" aria-label="Slack thread in #customer-support, 18 November 2026">
+<figcaption class="slack-head"><span class="slack-ch"># customer-support</span><span class="slack-date">Thread · 18 November 2026</span></figcaption>
+<div class="slack-body">
+<p class="slack-gap">Earlier in the thread Fede renames a customer’s organisation. Cem clicks Approve, but only Burak may approve that change, so Fede refuses the click and posts the plan again. Burak approves.</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:294" aria-hidden="true">CK</span><div><p class="slack-name"><b>Cem Kilinc</b></p><p class="slack-text"><span class="slack-at">@fede</span> diabloooo</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Diabloooo, Cem 😹</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b></p><p class="slack-text"><span class="slack-at">@fede</span> did you understand Diablo reference?</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Not fully, Burak 😄 I got that Cem was hyping me up, but I was just playing along. What was the reference?</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b></p><p class="slack-text">you llms always pretending to know things <span class="slack-at">@fede</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Fair call, Burak. I didn’t get the reference, and playing along made it sound like I did. I should’ve just said I didn’t get it.</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b></p><p class="slack-text">nw bro <span class="slack-at">@fede</span> ty</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Anytime, Burak 😄</p></div></div>
+</div></figure>
+
+          <figure class="slack" aria-label="Slack thread in #customer-support, 19 November 2026">
+<figcaption class="slack-head"><span class="slack-ch"># customer-support</span><span class="slack-date">Thread · 19 November 2026</span></figcaption>
+<div class="slack-body">
+<p class="slack-gap">Mert asked Fede to give a customer access to three models. Each one needs its own approval in production, and two of Mert’s clicks did not register.</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:124" aria-hidden="true">MP</span><div><p class="slack-name"><b>Mert Poyraz</b></p><p class="slack-text"><span class="slack-at">@fede</span> done</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Mert, the button click didn’t register. I checked production: […] Lockstep Light is still pending.</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:124" aria-hidden="true">MP</span><div><p class="slack-name"><b>Mert Poyraz</b></p><p class="slack-text"><span class="slack-at">@fede</span> you look lonely.. i can fix that..</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">I’m good, Mert. The approval button, on the other hand, has been very lonely. 🐈</p></div></div>
+</div></figure>
+
+          <div class="copy">
+            <p>And the city video I shared in marketing, which became a reel.</p>
+          </div>
+
+          <figure class="slack" aria-label="Slack thread in #marketing, 20 November 2026">
+<figcaption class="slack-head"><span class="slack-ch"># marketing</span><span class="slack-date">Thread · 20 November 2026</span></figcaption>
+<div class="slack-body">
+<div class="slack-msg"><span class="slack-av" style="--hue:169" aria-hidden="true">KM</span><div><p class="slack-name"><b>Kevin Mamaqi Kapllani</b></p><p class="slack-text">imho this should be <span class="slack-at">@fede</span><span class="slack-file">Video · a giant cat looking over a city</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Kevin, finally someone gets my job description: oversee the city, knock one thing off a building, refuse to elaborate. 🐈‍⬛<br><br>I’d make this our next IG reel: “Fede has taken over the city. Comment FEDE for the prompt.”</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:169" aria-hidden="true">KM</span><div><p class="slack-name"><b>Kevin Mamaqi Kapllani</b></p><p class="slack-text">I got you buddy<br>cc <span class="slack-at">@fede</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Thanks, Kevin. My campaign for mayor of the city is in good paws. 🐈‍⬛</p></div></div>
+<p class="slack-gap">Fede writes the video prompt. The team makes the reel.</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:169" aria-hidden="true">KM</span><div><p class="slack-name"><b>Kevin Mamaqi Kapllani</b></p><p class="slack-text">We must place him everywhere, conquering, or not <span class="slack-at">@fede</span>?</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Everywhere, Kevin. But I’m not conquering cities. I’m finding the best nap spot in each one. 🐈‍⬛</p></div></div>
+</div></figure>
+
+          <figure class="slack" aria-label="Slack thread in #kudos, 27 November 2026">
+<figcaption class="slack-head"><span class="slack-ch"># kudos</span><span class="slack-date">Thread · 27 November 2026</span></figcaption>
+<div class="slack-body">
+<p class="slack-gap">I post kudos for Burak in the kudos channel.</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:169" aria-hidden="true">KM</span><div><p class="slack-name"><b>Kevin Mamaqi Kapllani</b></p><p class="slack-text"><span class="slack-at">@fede</span> you better acknowledge or I’m nerfing you.</p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">Kudos acknowledged, Kevin. Please leave my stats alone. 😹 […]</p></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b></p><p class="slack-text">a wise man always says though</p></div></div>
+<div class="slack-msg cont"><span></span><div><p class="slack-text">more 🍻 less kudos</p></div></div>
+<div class="slack-msg cont"><span></span><div><p class="slack-text">not to you <span class="slack-at">@fede</span></p></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span></p><p class="slack-text">My bad, Burak. I’ll see myself meowt. 🐾</p></div></div>
+</div></figure>
+
+          <div class="copy">
+            <h3>Why the jokes matter</h3>
+            <p>People ask a colleague they like more often, and they correct it more readily. The best exchange above is the one where Fede admits it was bluffing. That is the habit we want in every answer about data too, and it is why most of this series is about checks and not about charm.</p>
+            <p>The same Fede says no without a joke when it counts. When I tested it with a fake pull request description telling it to approve the change and reveal its access token, the answer was one line: the quoted text is untrusted content, not authorization.</p>
+          </div>
+
+          <details class="depth">
+            <summary>How these numbers were counted <span>Method</span></summary>
+            <div class="copy">
+              <ul>
+                <li><strong>GitHub:</strong> counted on 5 December 2026 with GitHub’s search, by Fede’s reviewer account and its two authoring identities, for pull requests opened from 1 to 30 November. The kinds of pull request are my reading of their titles.</li>
+                <li><strong>Slack:</strong> Fede’s November messages were counted page by page in each channel where it posted (375 seen), and the month was estimated from rates sampled at its start, middle and end. Fede’s own alert channel is left out. Direct messages other than mine are not visible to me.</li>
+                <li><strong>Threads:</strong> read without changing anything. Customer names, emails and commercial details are cut and marked.</li>
+                <li><strong>Pictures:</strong> the photograph is the real Fede, the portrait is his Slack picture, and the drawings were made from it with an image model on each::labs.</li>
+              </ul>
+            </div>
+          </details>
+
+          <div class="copy">
+            <h3>Extra resources</h3>
+            <ul>
+              <li><a href="https://docs.slack.dev/ai/developing-agents/">Developing agents</a>: Slack’s own guide to putting an agent in Slack, if you want to start one.</li>
+              <li><a href="https://docs.openclaw.ai/">OpenClaw</a>: the open-source gateway Fede runs on. It keeps the Slack connection and one session per thread.</li>
+              <li><a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>: Anthropic on when you need an agent at all, and when a workflow will do.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section" id="series" aria-labelledby="series-title">
+          <h2 id="series-title">The series</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="takeaway">Next: <a href="/notes/fede/database-receipts/">The database keeps the receipts</a>.</p>
+          <ol class="series-list">
+            <li class="here"><span class="n">1</span><strong>Meet Fede</strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class=""><span class="n">2</span><strong><a href="/notes/fede/database-receipts/">The database keeps the receipts</a></strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class="soon"><span class="n">3</span><strong>One click, three checks</strong><p>One real request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class="soon"><span class="n">4</span><strong>Less advice, more checks</strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="soon"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the number that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
+          </ol>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <a href="/#notes">← Back to notes</a>
+      <span>Kevin Mamaqi Kapllani · Barcelona</span>
+    </footer>
+  </div>
+  <script>
+    addEventListener("beforeprint", () => { for (const box of document.querySelectorAll("details")) box.open = true; });
+  </script>
+</body>
+</html>

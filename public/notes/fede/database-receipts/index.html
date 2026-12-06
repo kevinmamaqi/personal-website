@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f3ec" />
+  <script src="/theme.js"></script>
+  <meta name="author" content="Kevin Mamaqi Kapllani" />
+  <meta name="description" content="How each::labs records every settings change an AI agent makes in the database itself, with the row before, the row after and who, so that an undo is just another approved change." />
+  <link rel="canonical" href="https://kevinmamaqi.com/notes/fede/database-receipts/" />
+  <link rel="home" href="https://kevinmamaqi.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Kevin Mamaqi" />
+  <meta property="og:title" content="The database keeps the receipts" />
+  <meta property="og:description" content="How each::labs records every settings change an AI agent makes in the database itself, with the row before, the row after and who, so that an undo is just another approved change." />
+  <meta property="og:url" content="https://kevinmamaqi.com/notes/fede/database-receipts/" />
+  <meta property="og:image" content="https://kevinmamaqi.com/notes/fede/images/og-database-receipts.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Drawing of Fede, a round black cat in a red bow tie. Part 2 of 6: The database keeps the receipts" />
+  <meta property="article:published_time" content="2026-12-06" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The database keeps the receipts" />
+  <meta name="twitter:description" content="How each::labs records every settings change an AI agent makes in the database itself, with the row before, the row after and who, so that an undo is just another approved change." />
+  <meta name="twitter:image" content="https://kevinmamaqi.com/notes/fede/images/og-database-receipts.jpg" />
+  <title>The database keeps the receipts · Kevin Mamaqi</title>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "The database keeps the receipts",
+  "description": "How each::labs records every settings change an AI agent makes in the database itself, with the row before, the row after and who, so that an undo is just another approved change.",
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "Kevin Mamaqi Kapllani",
+    "url": "https://kevinmamaqi.com/"
+  },
+  "mainEntityOfPage": "https://kevinmamaqi.com/notes/fede/database-receipts/",
+  "image": "https://kevinmamaqi.com/notes/fede/images/og-database-receipts.jpg",
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Fede, our engineering agent"
+  },
+  "position": 2
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/note.css" />
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="site-name" href="/">Kevin Mamaqi</a>
+      <a class="back-link" href="/#notes">← Back to notes</a>
+    </header>
+
+    <main id="article" tabindex="-1">
+      <article class="longform">
+        <header class="article-head">
+          <p class="eyebrow">Engineering agents · each::labs · Part 2</p>
+          <h1>The database keeps the receipts</h1>
+          <div class="head-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="dek">When an AI agent changes something in production, how do you know what changed, who asked for it, and how to undo it? Our answer is boring on purpose: the database writes it down.</p>
+          <div class="meta">
+            <span><time datetime="2026-12-06">6 December 2026</time></span>
+            <span>each::labs</span>
+            <span>6 min read</span>
+          </div>
+          <p class="series-line">Part 2 of 6 in <a href="#series">Fede, our engineering agent</a></p>
+        </header>
+
+        <div class="with-spot">
+          <div class="copy">
+            <p>About a fifth of what Fede does in Slack is change a setting for someone: give a customer access to a model, publish a workflow, fix the message a user sees when a provider refuses their input. Each of those is a write to production.</p>
+            <p>I split how we keep those writes safe and reversible into three ideas. First, settings are rows, not deploys. Second, the database itself writes a receipt for every change. Third, a receipt turns an undo into just another approved change.</p>
+          </div>
+          <figure class="spot">
+            <img src="/notes/fede/images/fede-box.webp" width="480" height="480" alt="Drawing of Fede walking upright and carrying a cardboard box in both paws." loading="lazy" decoding="async" />
+          </figure>
+        </div>
+
+        <section class="section" id="rows" aria-labelledby="rows-title">
+          <h2 id="rows-title">Settings are rows, not deploys</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="copy">
+            <p>Most of what people ask Fede to change is not code. It is settings: which models we list, their prices, how requests are routed, which error message a user sees, who can use which feature.</p>
+            <p>At each::labs those settings live in database tables. A change is a row, not a deploy. That matters for an agent, because a row is small, exact and easy to check. You can show a person the row before and the row after, and ask “is this what you meant?”.</p>
+            <p>Fede never writes to those tables directly. It goes through our back office, the admin tool people use too, and it follows the same path every time.</p>
+          </div>
+
+          <figure class="diagram" aria-labelledby="f-chain">
+            <p class="diagram-title" id="f-chain">Figure 1 · From a Slack message to a row in the database, and the receipt it leaves</p>
+            <ul class="legend" aria-label="Notation used in the figures">
+              <li class="k-person"><i></i>A person</li>
+              <li class="k-fede"><i></i>Fede: a model turn</li>
+              <li class="k-code"><i></i>Code, no model involved</li>
+            </ul>
+            <ol class="flow">
+              <li><span class="who">Agent</span><strong>Fede reads the instruction</strong><small>One short page per kind of change: which script to use, what to show the person.</small></li>
+              <li class="by-code"><span class="who">Script</span><strong>Dry run</strong><small>Prints the exact change and a fingerprint of it. Writes nothing.</small></li>
+              <li class="by-human"><span class="who">Person</span><strong>Clicks Approve</strong><small>Code checks the click.</small></li>
+              <li class="by-code"><span class="who">Script and back office</span><strong>One transaction</strong><small>Only the change with that fingerprint, signed with Fede’s name.</small></li>
+              <li class="by-code"><span class="who">Database</span><strong>Writes the receipt</strong><small>Row before, row after, who, when. By trigger.</small></li>
+              <li><span class="who">Agent</span><strong>Reads back</strong><small>Reads the row again and reports in the thread.</small></li>
+            </ol>
+            <figcaption>Four of the six steps have no model in them. The instruction tells Fede which script to call. The script makes the change exact. The database makes it permanent and reversible.</figcaption>
+          </figure>
+        </section>
+
+        <section class="section" id="receipt" aria-labelledby="receipt-title">
+          <h2 id="receipt-title">The database writes the receipt</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="takeaway">Each settings table has a trigger. On every insert, update or delete, it copies the old row and the new row into a change table, with the name of whoever made the change.</p>
+          <div class="copy">
+            <p>A trigger is a few lines of SQL that run inside the database. Nobody has to remember to log anything, and an agent cannot skip it. Here is what one receipt holds.</p>
+          </div>
+
+          <figure class="diagram" aria-labelledby="f-receipt">
+            <p class="diagram-title" id="f-receipt">Table 1 · What a receipt looks like</p>
+            <table class="grid-table">
+              <thead>
+                <tr><th scope="col">Column</th><th scope="col">For the error rule from the Friday request in part 1</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">What changed</th><td data-l="Example">The table of error messages, one new row</td></tr>
+                <tr><th scope="row">Operation</th><td data-l="Example">Insert</td></tr>
+                <tr><th scope="row">Row before</th><td data-l="Example">None, because the row is new</td></tr>
+                <tr><th scope="row">Row after</th><td data-l="Example">The whole new row: which provider error it matches, and the message the user now sees</td></tr>
+                <tr><th scope="row">Who</th><td data-l="Example">Fede’s back-office identity. A person in the back office is recorded by email, and someone running SQL by hand by their database user.</td></tr>
+                <tr><th scope="row">When</th><td data-l="Example">The exact time of the write</td></tr>
+              </tbody>
+            </table>
+            <figcaption>The columns are the real ones. The values are described, not copied, because they hold customer data.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>The pattern is small enough to show whole. This is a simplified version in Postgres, written for this article. It is not our schema, but it is the same idea.</p>
+          </div>
+          <p class="code-label"><b>Illustration</b> · a change table and the trigger that fills it.</p>
+          <pre class="code" tabindex="0"><code>-- One change table can serve every settings table.
+create table settings_audit (
+  id         bigserial   primary key,
+  table_name text        not null,
+  operation  text        not null,     -- INSERT, UPDATE or DELETE
+  old_row    jsonb,                     -- empty for an insert
+  new_row    jsonb,                     -- empty for a delete
+  actor      text        not null,
+  changed_at timestamptz not null default now()
+);
+
+create function write_audit() returns trigger
+language plpgsql as $$
+begin
+  insert into settings_audit (table_name, operation, old_row, new_row, actor)
+  values (
+    TG_TABLE_NAME,
+    TG_OP,
+    case when TG_OP &lt;&gt; 'INSERT' then to_jsonb(OLD) end,
+    case when TG_OP &lt;&gt; 'DELETE' then to_jsonb(NEW) end,
+    -- Who is acting: set by the back office for this transaction, else the database user.
+    coalesce(nullif(current_setting('app.actor', true), ''), 'sql:' || session_user)
+  );
+  return null;   -- an AFTER trigger's return value is ignored
+end;
+$$;
+
+-- One line per table you want receipts for.
+create trigger error_rules_audit
+after insert or update or delete on error_rules
+for each row execute function write_audit();</code></pre>
+          <div class="copy">
+            <p>The one trick is the last argument. The back office opens a transaction and sets <code>app.actor</code> to the person or agent it is acting for, with <code>set_config('app.actor', 'backoffice:fede', true)</code>. The <code>true</code> means the setting dies with the transaction, so it cannot leak into the next request. When nobody set it, the receipt falls back to the database user, so a change made by hand at a SQL prompt is still signed.</p>
+          </div>
+        </section>
+
+        <section class="section" id="undo" aria-labelledby="undo-title">
+          <h2 id="undo-title">Why this works so well with an agent</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="takeaway">The receipt turns an undo into just another approved change, and it gives people and agents one shared answer to “who changed this?”.</p>
+          <div class="copy">
+            <ul>
+              <li><strong>Undo is just another change.</strong> Fede’s rule is one line: a rollback is an approved edit that restores the saved values. The old values are already in the receipt, so an undo goes through the same dry run, click and read-back as the change itself. In one thread an engineer changed their mind about how a model route is priced, and Fede put the development value back within the hour. Both writes left a receipt.</li>
+              <li><strong>One record for people and agents.</strong> The trigger does not care who writes. “Who changed this price?” has one answer, whether it was a person in the back office, Fede, or someone at a SQL prompt.</li>
+              <li><strong>The agent cannot forget to log.</strong> The trigger lives in the database, not in Fede’s instructions. If Fede ignored every sentence in its prompt, a write through the back office would still leave a receipt.</li>
+              <li><strong>“Not sure” never means “try again”.</strong> If a write times out, Fede’s rule is to call the result unknown and read the row before doing anything else. The receipt and the row settle it.</li>
+              <li><strong>Counting is a query.</strong> How many changes did Fede make last month, and of what kind? It is one query over the change tables, grouped by who.</li>
+            </ul>
+          </div>
+          <p class="code-label"><b>Illustration</b> · what Fede changed in November, by table and operation.</p>
+          <pre class="code" tabindex="0"><code>select table_name, operation, count(*) as changes
+from settings_audit
+where actor = 'backoffice:fede'
+  and changed_at &gt;= '2026-11-01'
+  and changed_at &lt;  '2026-12-01'
+group by table_name, operation
+order by changes desc;</code></pre>
+          <div class="copy">
+            <p>It is also cheap. A change table and its trigger are about thirty lines of SQL, and about a dozen of our tables use the same pattern.</p>
+            <p><strong>Two limits.</strong> A receipt says what changed and who did it, not why. The why is in the Slack thread and the approval record next to it. And not every table has one yet: discounts we give individual customers keep who created each row and are never deleted, but they have no change table.</p>
+
+            <h3>If you build an agent that writes</h3>
+            <p>Put the record where the agent cannot reach around it. Instructions can tell an agent to log what it did, and most of the time it will. A trigger does it every time, for every writer, and it costs one migration.</p>
+
+            <h3>Extra resources</h3>
+            <ul>
+              <li><a href="https://www.postgresql.org/docs/current/plpgsql-trigger.html">Trigger functions in PL/pgSQL</a>: the Postgres manual, with an audit example of its own.</li>
+              <li><a href="https://www.postgresql.org/docs/current/functions-admin.html#FUNCTIONS-ADMIN-SET">set_config and current_setting</a>: how a transaction carries the name of who is acting.</li>
+              <li><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/">Excessive agency</a>: OWASP on limiting what an agent can change, and recording what it did.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section" id="series" aria-labelledby="series-title">
+          <h2 id="series-title">The series</h2>
+          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="takeaway">Next, part 3: One click, three checks: who decides what an agent may change. Coming soon.</p>
+          <ol class="series-list">
+            <li class=""><span class="n">1</span><strong><a href="/notes/fede/meet-fede/">Meet Fede</a></strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class="here"><span class="n">2</span><strong>The database keeps the receipts</strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class="soon"><span class="n">3</span><strong>One click, three checks</strong><p>One real request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class="soon"><span class="n">4</span><strong>Less advice, more checks</strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="soon"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the number that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
+          </ol>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <a href="/#notes">← Back to notes</a>
+      <span>Kevin Mamaqi Kapllani · Barcelona</span>
+    </footer>
+  </div>
+  <script>
+    addEventListener("beforeprint", () => { for (const box of document.querySelectorAll("details")) box.open = true; });
+  </script>
+</body>
+</html>
