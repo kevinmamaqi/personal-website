@@ -1,5 +1,23 @@
 [
   {
+    "title": "The database keeps the receipts",
+    "source": "Fede series, part 2 of 6 · each::labs",
+    "category": "technical",
+    "date": "2026-12-06",
+    "href": "/notes/fede/database-receipts/",
+    "external": false,
+    "summary": "How each::labs records every settings change an AI agent makes in the database itself, with the row before, the row after and who, so that an undo is just another approved change."
+  },
+  {
+    "title": "Meet Fede, the AI agent our whole company talks to",
+    "source": "Fede series, part 1 of 6 · each::labs",
+    "category": "technical",
+    "date": "2026-12-06",
+    "href": "/notes/fede/meet-fede/",
+    "external": false,
+    "summary": "Fede is the AI agent everyone at each::labs asks for help in Slack. What it is, what it did in one month, and how the team talks to it, with real threads."
+  },
+  {
     "title": "Agent dispatch lab",
     "source": "Open source · Exactly-once dispatch",
     "category": "technical",
