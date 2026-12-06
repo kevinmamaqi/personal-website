@@ -51,7 +51,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;family=Lato:wght@400;700;900&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/base.css" />
   <link rel="stylesheet" href="/styles/note.css" />
 </head>
@@ -68,7 +68,6 @@
         <header class="article-head">
           <p class="eyebrow">Engineering agents · each::labs · Part 2</p>
           <h1>The database keeps the receipts</h1>
-          <div class="head-motif" aria-hidden="true"><span></span><span></span><span></span></div>
           <p class="dek">When an AI agent changes something in production, how do you know what changed, who asked for it, and how to undo it? Our answer is boring on purpose: the database writes it down.</p>
           <div class="meta">
             <span><time datetime="2026-12-06">6 December 2026</time></span>
@@ -90,7 +89,6 @@
 
         <section class="section" id="rows" aria-labelledby="rows-title">
           <h2 id="rows-title">Settings are rows, not deploys</h2>
-          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="copy">
             <p>Most of what people ask Fede to change is not code. It is settings: which models we list, their prices, how requests are routed, which error message a user sees, who can use which feature.</p>
             <p>At each::labs those settings live in database tables. A change is a row, not a deploy. That matters for an agent, because a row is small, exact and easy to check. You can show a person the row before and the row after, and ask “is this what you meant?”.</p>
@@ -99,11 +97,6 @@
 
           <figure class="diagram" aria-labelledby="f-chain">
             <p class="diagram-title" id="f-chain">Figure 1 · From a Slack message to a row in the database, and the receipt it leaves</p>
-            <ul class="legend" aria-label="Notation used in the figures">
-              <li class="k-person"><i></i>A person</li>
-              <li class="k-fede"><i></i>Fede: a model turn</li>
-              <li class="k-code"><i></i>Code, no model involved</li>
-            </ul>
             <ol class="flow">
               <li><span class="who">Agent</span><strong>Fede reads the instruction</strong><small>One short page per kind of change: which script to use, what to show the person.</small></li>
               <li class="by-code"><span class="who">Script</span><strong>Dry run</strong><small>Prints the exact change and a fingerprint of it. Writes nothing.</small></li>
@@ -118,8 +111,7 @@
 
         <section class="section" id="receipt" aria-labelledby="receipt-title">
           <h2 id="receipt-title">The database writes the receipt</h2>
-          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
-          <p class="takeaway">Each settings table has a trigger. On every insert, update or delete, it copies the old row and the new row into a change table, with the name of whoever made the change.</p>
+          <div class="copy"><p>Each settings table has a trigger. On every insert, update or delete, it copies the old row and the new row into a change table, with the name of whoever made the change.</p></div>
           <div class="copy">
             <p>A trigger is a few lines of SQL that run inside the database. Nobody has to remember to log anything, and an agent cannot skip it. Here is what one receipt holds.</p>
           </div>
@@ -184,8 +176,7 @@ for each row execute function write_audit();</code></pre>
 
         <section class="section" id="undo" aria-labelledby="undo-title">
           <h2 id="undo-title">Why this works so well with an agent</h2>
-          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
-          <p class="takeaway">The receipt turns an undo into just another approved change, and it gives people and agents one shared answer to “who changed this?”.</p>
+          <div class="copy"><p>The receipt turns an undo into just another approved change, and it gives people and agents one shared answer to “who changed this?”.</p></div>
           <div class="copy">
             <ul>
               <li><strong>Undo is just another change.</strong> Fede’s rule is one line: a rollback is an approved edit that restores the saved values. The old values are already in the receipt, so an undo goes through the same dry run, click and read-back as the change itself. In one thread an engineer changed their mind about how a model route is priced, and Fede put the development value back within the hour. Both writes left a receipt.</li>
@@ -221,8 +212,7 @@ order by changes desc;</code></pre>
 
         <section class="section" id="series" aria-labelledby="series-title">
           <h2 id="series-title">The series</h2>
-          <div class="section-motif" aria-hidden="true"><span></span><span></span><span></span></div>
-          <p class="takeaway">Next, part 3: One click, three checks: who decides what an agent may change. Coming soon.</p>
+          <div class="copy"><p>Next, part 3: One click, three checks: who decides what an agent may change. Coming soon.</p></div>
           <ol class="series-list">
             <li class=""><span class="n">1</span><strong><a href="/notes/fede/meet-fede/">Meet Fede</a></strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class="here"><span class="n">2</span><strong>The database keeps the receipts</strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class="soon"><span class="n">3</span><strong>One click, three checks</strong><p>One real request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class="soon"><span class="n">4</span><strong>Less advice, more checks</strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="soon"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the number that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
           </ol>
