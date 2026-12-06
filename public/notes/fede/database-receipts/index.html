@@ -52,6 +52,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;family=Lato:wght@400;700;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css" />
   <link rel="stylesheet" href="/styles/base.css" />
   <link rel="stylesheet" href="/styles/note.css" />
 </head>
@@ -83,7 +84,7 @@
             <p>I split how we keep those writes safe and reversible into three ideas. First, settings are rows, not deploys. Second, the database itself writes a receipt for every change. Third, a receipt turns an undo into just another approved change.</p>
           </div>
           <figure class="spot">
-            <img src="/notes/fede/images/fede-box.webp" width="480" height="480" alt="Drawing of Fede walking upright and carrying a cardboard box in both paws." loading="lazy" decoding="async" />
+            <a class="zoom" href="/notes/fede/images/fede-box-1024.webp" data-pswp-width="1024" data-pswp-height="1024" aria-label="Open a larger view"><img src="/notes/fede/images/fede-box.webp" width="480" height="480" alt="Drawing of Fede walking upright and carrying a cardboard box in both paws." loading="lazy" decoding="async" /></a>
           </figure>
         </div>
 
@@ -227,6 +228,32 @@ order by changes desc;</code></pre>
   </div>
   <script>
     addEventListener("beforeprint", () => { for (const box of document.querySelectorAll("details")) box.open = true; });
+  </script>
+  <script type="module">
+    import PhotoSwipeLightbox from "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: "#article",
+      children: "a[data-pswp-width]",
+      pswpModule: () => import("https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js"),
+      showHideAnimationType: reduceMotion ? "none" : "zoom",
+      bgOpacity: 0.96,
+      padding: { top: 32, bottom: 56, left: 20, right: 20 },
+    });
+    lightbox.on("uiRegister", () => {
+      lightbox.pswp.ui.registerElement({
+        name: "custom-caption",
+        appendTo: "root",
+        onInit: (el, pswp) => {
+          pswp.on("change", () => {
+            const link = pswp.currSlide?.data?.element;
+            const caption = link?.closest("figure:not(.slack)")?.querySelector("figcaption")?.textContent;
+            el.textContent = caption ?? link?.querySelector("img")?.alt ?? "";
+          });
+        },
+      });
+    });
+    lightbox.init();
   </script>
 </body>
 </html>

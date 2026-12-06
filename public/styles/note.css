@@ -673,3 +673,7 @@ img.slack-av { object-fit: cover; background: #e9ab55; }
 .series-list .here strong::after { content: " · you are here"; color: var(--warm); font-size: 13px; font-weight: 550; }
 .series-list .soon strong { color: var(--soft); }
 .series-list .soon strong::after { content: " · coming soon"; font-size: 13px; font-weight: 550; }
+
+/* Pictures that open in the gallery. */
+a.zoom { display: block; cursor: zoom-in; }
+.slack a.zoom { display: inline-block; }
