@@ -69,7 +69,7 @@
         <header class="article-head">
           <p class="eyebrow">Engineering agents · each::labs · Part 1</p>
           <h1>Meet Fede, the AI agent our whole company talks to</h1>
-          <p class="dek">Fede is a cat. Fede is also the AI agent that everyone at each::labs asks for help in Slack. Who uses it, what did it do in one month, and why do people keep thanking it?</p>
+          <p class="dek">Fede is a cat. Fede is also the AI agent that everyone at each::labs asks for help in Slack, and the first to answer when a production alert fires. Who uses it, what did it do in one month, and why do people keep thanking it?</p>
           <div class="meta">
             <span><time datetime="2026-12-06">6 December 2026</time></span>
             <span>each::labs</span>
@@ -85,7 +85,7 @@
 
         <div class="copy">
           <p>When people hear “AI agent”, they picture an engineer and a terminal. I expected that too. Then I counted, and Fede’s busiest users were not engineers.</p>
-          <p>This is the first part of a short series about Fede. Here I cover three things: what Fede is, what it did in November, and how the team talks to it. The later parts are about how it is built and how it stays safe.</p>
+          <p>This is the first part of a short series about Fede. Here I cover three things: what Fede is, what it did in November, and how the team talks to it. The later parts cover how it answers alerts in about a minute, how it is built and how it stays safe.</p>
         </div>
 
         <section class="section" id="meet" aria-labelledby="meet-title">
@@ -165,7 +165,7 @@
           </figure>
 
           <div class="copy">
-            <p>Sorted by kind of work, from about 400 of Fede’s messages: half or more answer a question from our data. About a fifth are settings changes behind an Approve button, such as giving a customer access or publishing a workflow. About a tenth triage alerts, a tenth investigate a failure, and the few left are tickets and code.</p>
+            <p>Sorted by kind of work, from about 400 of Fede’s messages: half or more answer a question from our data. About a fifth are settings changes behind an Approve button, such as giving a customer access or publishing a workflow. About a tenth triage production alerts, each within about a minute of the page and before anyone asks (part 3 shows one), a tenth investigate a failure, and the few left are tickets and code.</p>
           </div>
         </section>
 
@@ -339,7 +339,6 @@
             <h3>Extra resources</h3>
             <ul>
               <li><a href="https://docs.slack.dev/ai/developing-agents/">Developing agents</a>: Slack’s own guide to putting an agent in Slack, if you want to start one.</li>
-              <li><a href="https://docs.openclaw.ai/">OpenClaw</a>: the open-source gateway Fede runs on. It keeps the Slack connection and one session per thread.</li>
               <li><a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>: Anthropic on when you need an agent at all, and when a workflow will do.</li>
             </ul>
           </div>
@@ -349,7 +348,7 @@
           <h2 id="series-title">The series</h2>
           <div class="copy"><p>Next: <a href="/notes/fede/database-receipts/">The database keeps the receipts</a>.</p></div>
           <ol class="series-list">
-            <li class="here"><span class="n">1</span><strong>Meet Fede</strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class=""><span class="n">2</span><strong><a href="/notes/fede/database-receipts/">The database keeps the receipts</a></strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class="soon"><span class="n">3</span><strong>One click, three checks</strong><p>One real request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class="soon"><span class="n">4</span><strong>Less advice, more checks</strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="soon"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the number that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
+            <li class="here"><span class="n">1</span><strong>Meet Fede</strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class=""><span class="n">2</span><strong><a href="/notes/fede/database-receipts/">The database keeps the receipts</a></strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class="soon"><span class="n">3</span><strong>Alerts in a minute, changes in one click</strong><p>A real production alert answered in 70 seconds, one change request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class="soon"><span class="n">4</span><strong>Less advice, more checks</strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="soon"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the question that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
           </ol>
         </section>
       </article>
