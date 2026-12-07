@@ -677,3 +677,7 @@ img.slack-av { object-fit: cover; background: #e9ab55; }
 /* Pictures that open in the gallery. */
 a.zoom { display: block; cursor: zoom-in; }
 .slack a.zoom { display: inline-block; }
+
+/* Slack message buttons (Fede's alert triage). */
+.slack-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.slack-btn { padding: 4px 12px; border: 1px solid var(--sl-line); border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--sl-ink); }
