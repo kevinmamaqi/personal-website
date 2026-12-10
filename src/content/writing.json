@@ -1,5 +1,14 @@
 [
   {
+    "title": "Alerts answered in a minute, changes behind one click",
+    "source": "Fede series, part 3 of 6 · each::labs",
+    "category": "technical",
+    "date": "2026-12-10",
+    "href": "/notes/fede/alerts-in-a-minute/",
+    "external": false,
+    "summary": "How Fede, an AI agent in Slack, triages every production alert within about a minute without being asked, and why it still changes nothing important until a person clicks."
+  },
+  {
     "title": "The database keeps the receipts",
     "source": "Fede series, part 2 of 6 · each::labs",
     "category": "technical",
