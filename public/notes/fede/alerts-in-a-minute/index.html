@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f3ec" />
+  <script src="/theme.js"></script>
+  <meta name="author" content="Kevin Mamaqi Kapllani" />
+  <meta name="description" content="How Fede, an AI agent in Slack, triages every production alert within about a minute without being asked, and why it still changes nothing important until a person clicks." />
+  <link rel="canonical" href="https://kevinmamaqi.com/notes/fede/alerts-in-a-minute/" />
+  <link rel="home" href="https://kevinmamaqi.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Kevin Mamaqi" />
+  <meta property="og:title" content="Alerts answered in a minute, changes behind one click" />
+  <meta property="og:description" content="How Fede, an AI agent in Slack, triages every production alert within about a minute without being asked, and why it still changes nothing important until a person clicks." />
+  <meta property="og:url" content="https://kevinmamaqi.com/notes/fede/alerts-in-a-minute/" />
+  <meta property="og:image" content="https://kevinmamaqi.com/notes/fede/images/og-alerts-in-a-minute.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Drawing of Fede, a round black cat in a red bow tie. Part 3 of 6: Alerts answered in a minute, changes behind one click" />
+  <meta property="article:published_time" content="2026-12-10" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alerts answered in a minute, changes behind one click" />
+  <meta name="twitter:description" content="How Fede, an AI agent in Slack, triages every production alert within about a minute without being asked, and why it still changes nothing important until a person clicks." />
+  <meta name="twitter:image" content="https://kevinmamaqi.com/notes/fede/images/og-alerts-in-a-minute.jpg" />
+  <title>Alerts answered in a minute, changes behind one click · Kevin Mamaqi</title>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Alerts answered in a minute, changes behind one click",
+  "description": "How Fede, an AI agent in Slack, triages every production alert within about a minute without being asked, and why it still changes nothing important until a person clicks.",
+  "datePublished": "2026-12-10",
+  "dateModified": "2026-12-10",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "Kevin Mamaqi Kapllani",
+    "url": "https://kevinmamaqi.com/"
+  },
+  "mainEntityOfPage": "https://kevinmamaqi.com/notes/fede/alerts-in-a-minute/",
+  "image": "https://kevinmamaqi.com/notes/fede/images/og-alerts-in-a-minute.jpg",
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Fede, our engineering agent"
+  },
+  "position": 3
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;family=Lato:wght@400;700;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/note.css" />
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="site-name" href="/">Kevin Mamaqi</a>
+      <a class="back-link" href="/#notes">← Back to notes</a>
+    </header>
+
+    <main id="article" tabindex="-1">
+      <article class="longform">
+        <header class="article-head">
+          <p class="eyebrow">Engineering agents · each::labs · Part 3</p>
+          <h1>Alerts answered in a minute, changes behind one click</h1>
+          <p class="dek">Two things Fede does that people feel every day. Every production alert gets a first answer in about a minute, without anyone asking. And nothing important changes until a person clicks.</p>
+          <div class="meta">
+            <span>each::labs</span>
+            <span>10 min read</span>
+          </div>
+          <p class="series-line">Part 3 of 6 in <a href="#series">Fede, our engineering agent</a></p>
+        </header>
+
+        <div class="with-spot">
+          <div class="copy">
+            <p>When a page fires at each::labs, the first reply in the alert thread is usually Fede’s. It has read the logs and metrics before the on-call engineer has opened a laptop. That is one of the biggest wins of the whole project, and it works because reading is safe.</p>
+            <p>Changing things is not. So this part covers three things: alerts, one real change request minute by minute, and what Fede may do alone, with a click, and never.</p>
+          </div>
+          <figure class="spot">
+            <a class="zoom" href="/notes/fede/images/fede-wait-1024.webp" data-pswp-width="1024" data-pswp-height="1024" aria-label="Open a larger view"><img src="/notes/fede/images/fede-wait.webp" width="480" height="480" alt="Drawing of Fede sitting very still with his paws together, looking up, next to a large red button he has not pressed." loading="lazy" decoding="async" /></a>
+          </figure>
+        </div>
+
+        <section class="section" id="alerts" aria-labelledby="alerts-title">
+          <h2 id="alerts-title">Every alert gets an answer in about a minute</h2>
+          <div class="copy">
+            <p>Fede usually speaks only when someone mentions it. Alerts from the paging tool are the exception. When a page lands in the alert channel, Fede starts on its own. It reads the logs, the metrics and the database, read-only, and posts a short triage note in the thread with three parts: <strong>summary</strong>, <strong>why</strong> and <strong>next</strong>.</p>
+            <p>In the first week of December, its first note came <strong>58, 63 and 70 seconds</strong> after the page. A person would still be opening the dashboard.</p>
+            <p>Here is a real one: a queue alert on 4 December. The same alert had fired an hour earlier, so Burak asked Fede what to do about it.</p>
+          </div>
+
+          <figure class="slack" aria-label="Slack thread in #pager-duty-eng, 4 December 2026">
+<figcaption class="slack-head"><b>Thread</b><span class="slack-ch"># pager-duty-eng</span></figcaption>
+<div class="slack-body">
+<div class="slack-day"><span>Friday, December 4th</span></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:13" aria-hidden="true">P</span><div><p class="slack-name"><b>PagerDuty</b><span class="slack-app">APP</span><time datetime="2026-12-04T12:42">12:42 PM</time></p><div class="slack-text"><b>Queue depth above 20 on [a production queue]</b><br>Urgency: High · Service: Infrastructure</div></div></div>
+<div class="slack-replies"><span>20 replies</span></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span><time datetime="2026-12-04T12:44">12:44 PM</time></p><div class="slack-text"><b>summary:</b> The prod [queue] peaked at 483 visible messages at 11:39 UTC (threshold: 20). It had 0 visible and 11 in flight when checked, though CloudWatch still showed ALARM. This queue can delay [customer] notifications; charging runs separately.<br><b>why:</b> This looks like a transient backlog: sends outpaced deletes at 11:38–11:39 UTC, then deletes caught up. The oldest message peaked at 33 seconds. The consumer had 1/1 tasks running, no recent rollout, and no matching error logs near onset; notification delivery wasn’t independently verified.<br><b>next:</b> No restart or replay indicated. Given the repeat pages, Platform on-call should work with the [service] owner to compare queue age and notification lag with the depth alarm before tuning it. […]<span class="slack-btns"><span class="slack-btn">Escalate</span><span class="slack-btn">Open ticket</span><span class="slack-btn">Do nothing</span></span></div></div></div>
+<p class="slack-gap">On-call acknowledges in the paging tool. Two minutes later the alert resolves by itself.</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b><time datetime="2026-12-04T12:48">12:48 PM</time></p><div class="slack-text"><span class="slack-at">@fede</span> seems like we should loosen this, can you confirm by checking scability?</div></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span><time datetime="2026-12-04T12:49">12:49 PM</time></p><div class="slack-text">Burak, yes—I’d make the [queue’s] depth alert warning-only and keep the existing page for oldest-message age above 5 minutes. I wouldn’t add capacity based on this incident.<br><br><b>Scalability check:</b> […] It handled this burst without scaling: depth peaked at 483, the oldest message reached 33 seconds, and visible depth was back to zero by 11:43 UTC. Over seven days, the current “&gt;20 for 3 minutes” rule would have been met nine times. Depth reached 1,119, but the oldest message never exceeded 60 seconds, the DLQ stayed empty, and CPU and memory peaked at 44% and 26%. That’s headroom for the load we observed, not a tested capacity limit.<br><br>[…]</div></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b><time datetime="2026-12-04T13:02">1:02 PM</time></p><div class="slack-text"><span class="slack-at">@fede</span> do the alert changes bro</div></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span><time datetime="2026-12-04T13:04">1:04 PM</time></p><div class="slack-text">Burak, I confirmed both production pages are still enabled. There’s also a [second] depth rule that can page independently, so changing [one] alone wouldn’t make queue depth warning-only.<br><br>[…] Nothing is live yet. Send me the [ticket] for this change so I can open the infra PR. An infra operator will need to deploy it.</div></div></div>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b><time datetime="2026-12-04T13:05">1:05 PM</time></p><div class="slack-text"><span class="slack-at">@fede</span> bro open the ticket/pr</div></div></div>
+<p class="slack-gap">Fede opens the ticket and the pull request. CI passes, and a second automated reviewer finds no issues. Then Burak reviews it in the thread:</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b><time datetime="2026-12-04T13:39">1:39 PM</time></p><div class="slack-text">1 - lets keep the queue depth check but more released, this pr also moves all queue depth logic. lets keep it simple<br>2 - leave issue numbers out of prs, also save that as a rule<br>3 - alerts has a runbook, can you also update it? also always update the runbook when an alert changes<br><br>update the pr, report back here <span class="slack-at">@fede</span></div></div></div>
+<p class="slack-gap">1 more reply</p>
+<div class="slack-msg"><span class="slack-av" style="--hue:260" aria-hidden="true">BA</span><div><p class="slack-name"><b>Burak Akkaya</b><time datetime="2026-12-04T13:47">1:47 PM</time></p><div class="slack-text">god issue number should be in the pr title and/or description if needed. I mentioned inside the code <span class="slack-at">@fede</span></div></div></div>
+<div class="slack-msg"><img class="slack-av" src="/notes/fede/images/fede-slack-96.webp" width="36" height="36" alt="" /><div><p class="slack-name"><b>fede</b><span class="slack-app">APP</span><time datetime="2026-12-04T13:48">1:48 PM</time></p><div class="slack-text">Got it, Burak—I had it backwards. Issue numbers are fine in the PR title or description when useful; keep them out of the code. I’ll correct the PR and the saved rule, and keep the runbook update.</div></div></div>
+<div class="slack-msg cont"><span class="slack-hover">1:53</span><div><div class="slack-text">Updated [the pull request]. The only alert change is raising the existing production [queue]-depth threshold from 20 to 2,000 messages. The three-minute evaluation window, paging, and [the other] alerts are unchanged. The runbook now documents the thresholds and how to distinguish a brief spike from a sustained backlog. […]<br><br>CI passed on both PRs. Nothing was merged or deployed. After review and merge, an infra operator needs to deploy the production queue stack.</div></div></div>
+<p class="slack-gap">5 more replies</p>
+</div></figure>
+
+          <div class="copy">
+            <p>From the page to two pull requests with passing tests took 1 hour 23 minutes, and Burak typed seven short messages. Four things made it work:</p>
+            <ul>
+              <li><strong>The first answer is free.</strong> Nobody had to ask. The triage note was there before anyone opened a dashboard, An hour earlier, the same kind of note was the only message an alert needed.</li>
+              <li><strong>It says what it did not check.</strong> “Notification delivery wasn’t independently verified.” “That’s headroom for the load we observed, not a tested capacity limit.” On-call knows exactly how far to trust it.</li>
+              <li><strong>It found the second alarm.</strong> Changing one rule would not have stopped the page, because another tool paged on the same signal.</li>
+              <li><strong>It cannot touch infrastructure itself.</strong> Fede may not restart a service, deploy, or change infrastructure. It proposes, opens a pull request, and says who has to deploy. Burak still corrected it twice, and Fede saved his two new rules.</li>
+            </ul>
+            <p>The three buttons under every triage note are the only actions it offers: <strong>Escalate</strong>, <strong>Open ticket</strong> and <strong>Do nothing</strong>. In both alerts that day nobody clicked any of them, because the note already said it was a short spike.</p>
+          </div>
+        </section>
+
+        <section class="section" id="request" aria-labelledby="request-title">
+          <h2 id="request-title">One request, start to finish</h2>
+          <div class="copy"><p>Follow one real request. The model reads and proposes. A script decides whether an approval counts. A person makes the call.</p></div>
+          <div class="copy">
+              <p>This is the Friday request from part 1, step by step: a real thread with names removed. It is ordinary, and something went slightly wrong in the middle, which is why I chose it.</p>
+            </div>
+
+          <figure class="diagram chart" aria-labelledby="f-wait">
+            <p class="diagram-title" id="f-wait">Figure 1 · Where the 25 minutes went</p>
+            <h4>Fede worked for about 6 minutes. It waited for a person for about 19.</h4>
+            <div class="sharebar" role="img" aria-label="About 24 percent of the time Fede was working, about 76 percent it was waiting for a person."><span style="--w:24%"></span><span class="wait" style="--w:76%"></span></div>
+            <div class="sharebar-key"><span><b>~6 min</b> Fede: reading, dry runs, writes, read-backs</span><span><b>~19 min</b> a person: a plan waiting for a click or a reply</span></div>
+            <figcaption>One thread, timed from message timestamps. It is an illustration, not an average. Most of the wait was one approval that nobody noticed was pending.</figcaption>
+          </figure>
+
+          <figure class="diagram" aria-labelledby="f-request">
+            <p class="diagram-title" id="f-request">Figure 2 · One request, 25 minutes, four actors</p>
+            <ol class="lanes">
+              <li class="head" aria-hidden="true"><span>Time</span><span>A person</span><span>Fede (model)</span><span>Code</span><span>Systems</span></li>
+              <li class="l-person"><span class="t">0:00</span><div class="node person"><span class="who">A person</span><strong>Asks Fede in a Slack thread</strong><small>“Users see a generic error when the provider refuses this input. Here is the failing request. Add a rule and test the message.”</small></div></li>
+              <li class="l-code"><span class="t"></span><div class="node code"><span class="who">Code</span><strong>The gateway starts a turn for the thread</strong><small>It attaches who is asking and where. The text is a request, never a permission.</small></div></li>
+              <li class="l-fede"><span class="t"></span><div class="node"><span class="who">Fede</span><strong>Reads the failing request</strong><small>First it decides what kind of work this is: a settings change. Then it reads the provider’s stored answer, which shows the real reason.</small></div><div class="node system at-system"><span class="who">System</span><strong>Database</strong><small>read-only</small></div></li>
+              <li class="l-fede"><span class="t"></span><div class="node"><span class="who">Fede</span><strong>Dry run</strong><small>A script prints the exact row it would add, and a fingerprint of that change. Nothing is written.</small></div></li>
+              <li class="l-code"><span class="t">2:53</span><div class="node code"><span class="who">Code</span><strong>The approval script stores the plan</strong><small>Who asked, which thread, the exact command. Fede posts it with an Approve button.</small></div></li>
+              <li class="l-fede"><span class="t">5:37</span><div class="node"><span class="who">Fede</span><strong>Reports its own failed test</strong><small>Its first local test did not compile. It fixed it, reran it, and said this was a local test only.</small></div></li>
+              <li class="wait"><span class="t"></span><p class="band"><strong>Nothing happens for 14 minutes.</strong> The plan is waiting for a click, and nobody has noticed.</p></li>
+              <li class="l-person"><span class="t">19:29</span><div class="node person"><span class="who">A person</span><strong>Asks for the production step</strong><small>They believe the development change is already applied.</small></div></li>
+              <li class="l-fede"><span class="t">20:55</span><div class="node"><span class="who">Fede</span><strong>Reads back before acting</strong><small>Finds no such row in development. Says the approval is still pending. Writes nothing.</small></div></li>
+              <li class="l-person"><span class="t">23:02</span><div class="node person"><span class="who">A person</span><strong>Confirms, and clicks Approve</strong><small>They reply with their own test and what “done” should look like. The click for development falls between 20:55 and 24:11.</small></div></li>
+              <li class="l-fede"><span class="t"></span><div class="node"><span class="who">Fede</span><strong>Hands the click to the approval script</strong><small>Unchanged, as the gateway delivered it.</small></div></li>
+              <li class="l-code"><span class="t"></span><div class="node code"><span class="who">Code</span><strong>The approval script checks the click</strong><small>Known plan? Still pending? Not expired? Is this person allowed to approve it? Its answer: run.</small></div></li>
+              <li class="l-fede"><span class="t"></span><div class="node"><span class="who">Fede</span><strong>Runs the approved command</strong><small>Through the write script, which commits only the change the dry run computed.</small></div><div class="node system at-system"><span class="who">System</span><strong>Back office, development</strong><small>one row added</small></div></li>
+              <li class="l-fede"><span class="t">24:11</span><div class="node"><span class="who">Fede</span><strong>Posts the production plan</strong><small>A new stored plan. Its button says PRODUCTION and works only for the person who asked.</small></div></li>
+              <li class="l-person"><span class="t">~25</span><div class="node person"><span class="who">A person</span><strong>Clicks Approve on PRODUCTION</strong></div></li>
+              <li class="l-code"><span class="t"></span><div class="node code"><span class="who">Code</span><strong>The approval script checks again</strong><small>After the same hand-over. The same questions, plus: is this the person who asked?</small></div></li>
+              <li class="l-fede"><span class="t"></span><div class="node"><span class="who">Fede</span><strong>Runs the approved command</strong><small>The same write script, with a separate confirmation for production.</small></div><div class="node system at-system"><span class="who">System</span><strong>Back office, production</strong><small>one row added</small></div></li>
+              <li class="l-fede"><span class="t">25:32</span><div class="node"><span class="who">Fede</span><strong>Reads back and reports</strong><small>The same row in both environments. Every production server reloaded the rules. The rule count went up by one.</small></div></li>
+            </ol>
+            <figcaption>Time runs down, in minutes and seconds after the request. Each column is one actor. Times come from message timestamps. Slack does not show when a button was clicked, so the two clicks are placed between the messages around them. Quoted words are paraphrased.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>Three things to copy from this thread:</p>
+            <ul>
+              <li><strong>The model did not decide whether the click counted.</strong> A script stored the plan and a script judged the click. Fede passed the click along, ran the approved command, and checked the result.</li>
+              <li><strong>Production was a second, separate approval,</strong> and only the person who asked could give it.</li>
+              <li><strong>Checking the system caught a misunderstanding.</strong> The engineer thought the first change was live. Fede looked instead of trusting the conversation. Part of the confusion was Fede’s fault: its message mentioned a local test that passed, which read like “done”.</li>
+            </ul>
+          </div>
+
+          <details class="depth">
+            <summary>How the approval script works <span>Technical detail</span></summary>
+            <div class="copy">
+              <p>Each plan is one stored record: who asked, the thread, the environment and the exact command. The record’s address is a hash of its content, so an edited record no longer matches and is refused. Only one plan of a kind can wait in a thread. A plan expires after 24 hours, or 15 minutes for incident actions. When a click arrives, the script claims the record in one atomic step, so a second click finds it taken.</p>
+              <p>The script can answer six things, and only the first leads to a change: <code>run</code>, <code>rejected</code>, <code>stale</code> (a newer plan exists or it expired), <code>duplicate</code>, <code>wrong-approver</code> and <code>unknown</code>. A development change can be approved by anyone admitted. Anything in production only by the person who asked.</p>
+              <p>Who is asking comes from the gateway, the program between Slack and the model. It attaches the sender and channel to every turn, and a message cannot fake that. If you build this, generate the summary people read in Slack from the dry run, in code, so the words always match what will run.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="section" id="allowed" aria-labelledby="allowed-title">
+          <h2 id="allowed-title">What Fede may do alone</h2>
+          <div class="copy"><p>Fede is allowed to read almost anything and to propose anything. In production it changes nothing until the person who asked says yes.</p></div>
+          <div class="copy">
+            <p>Two questions get mixed up when people talk about agents. How many steps may it take without asking? And what may those steps change? A long investigation with no person in it, like the alert above, is safe when every step only reads. A single write with no approval is not, however small.</p>
+            <p>So Fede has a lot of freedom to read and very little to change.</p>
+          </div>
+
+          <figure class="diagram" aria-labelledby="f-bands">
+            <p class="diagram-title" id="f-bands">Figure 3 · What Fede is allowed to do alone, with a click, and never</p>
+            <div class="bands">
+              <div>
+                <span class="who">Fede, once asked</span>
+                <h4>Alone</h4>
+                <ul>
+                  <li>Answer a question from data, logs or code, with read-only access</li>
+                  <li>Triage an alert and post what it found</li>
+                  <li>File a ticket</li>
+                  <li>Review a pull request and comment</li>
+                  <li>Approve a pull request that touches no path the rules call critical</li>
+                  <li>Open a pull request on its own branch</li>
+                  <li>Set up a new model on development while integrating it</li>
+                </ul>
+              </div>
+              <div class="b-click">
+                <span class="who">A person clicks</span>
+                <h4>Only after approval</h4>
+                <ul>
+                  <li>Any settings change a person asks for, even on development</li>
+                  <li>Anything in production: an approval from the person who asked, separate from the one for development</li>
+                  <li>Clearing a listed queue during an incident, within 15 minutes</li>
+                  <li>More than a few paid test calls</li>
+                  <li>Merging a pull request: a person asks, and code checks every condition</li>
+                </ul>
+              </div>
+              <div class="b-never">
+                <span class="who">No script for it, or refused in code</span>
+                <h4>Never</h4>
+                <ul>
+                  <li>Deploy to production</li>
+                  <li>Restart a service</li>
+                  <li>Change production infrastructure</li>
+                  <li>Approve or merge its own pull request</li>
+                  <li>Approve a change the rules call critical</li>
+                </ul>
+              </div>
+            </div>
+            <figcaption>Left to right, the cost of a mistake goes up and Fede’s freedom goes down. The left column is not harmless: a review from Fede counts, so the rules decide which paths it may approve and which always need a person.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <p><strong>A few routine steps skip the click,</strong> so the figure is not tidier than the truth: setting up a new model on development, and promoting a named model after clean tests on development.</p>
+          </div>
+
+          <figure class="diagram" aria-labelledby="f-jobs">
+            <p class="diagram-title" id="f-jobs">Table 1 · Five everyday jobs, from real threads in the first week of December</p>
+            <table class="grid-table">
+              <thead>
+                <tr><th scope="col">Job</th><th scope="col">What happened</th><th scope="col">How fast</th><th scope="col">Who decided</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Answer from our data</th><td data-l="What">A support engineer pasted three failed request IDs and asked what the provider really said. Five follow-up questions came after.</td><td data-l="Speed">56 seconds for the first answer</td><td data-l="Decided">The engineer, on what to do with it. Nothing was changed.</td></tr>
+                <tr><th scope="row">Triage an alert</th><td data-l="What">Nobody asked. Fede read logs and metrics and posted what happened, why it matters and what to do.</td><td data-l="Speed">58 to 70 seconds after the page</td><td data-l="Decided">People, with three buttons: Escalate, Open ticket, Do nothing.</td></tr>
+                <tr><th scope="row">Review a pull request</th><td data-l="What">An engineer added Fede as a reviewer. It reviewed, and on request pushed one fix commit.</td><td data-l="Speed">A median of 2.6 minutes after it was asked</td><td data-l="Decided">Code decides what Fede may approve. A person merges anything on a critical path.</td></tr>
+                <tr><th scope="row">Write code</th><td data-l="What">“Open the ticket and the pull request. Post when the tests are green.” Fede started a background run.</td><td data-l="Speed">9 minutes to a pull request with passing tests</td><td data-l="Decided">The engineer, who widened the scope and merged.</td></tr>
+                <tr><th scope="row">Say no, usefully</th><td data-l="What">Someone outside engineering asked for a promotional credit code. Fede had no access, said so, and named who could do it.</td><td data-l="Speed">45 seconds</td><td data-l="Decided">An engineer made the code by hand. Fede filed the ticket to add the ability.</td></tr>
+              </tbody>
+            </table>
+            <figcaption>Times come from Slack message timestamps. Names are removed and requests are paraphrased.</figcaption>
+          </figure>
+        </section>
+
+
+        <div class="copy">
+          <h3>Extra resources</h3>
+          <ul>
+              <li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Monitoring distributed systems</a>: Google’s SRE book on which alerts deserve a page, the question behind Burak’s change.</li>
+              <li><a href="https://docs.slack.dev/reference/interaction-payloads/block_actions-payload">Button click payload</a>: what Slack tells your server when someone clicks Approve.</li>
+              <li><a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/">Prompt injection</a>: OWASP on why a person belongs in front of anything risky.</li>
+              <li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">The lethal trifecta</a>: Simon Willison on the combination of access that makes an agent dangerous.</li>
+          </ul>
+        </div>
+
+        <section class="section" id="series" aria-labelledby="series-title">
+          <h2 id="series-title">The series</h2>
+          <div class="copy"><p>Next, part 4: Less advice, more checks: how Fede is built. Coming soon.</p></div>
+          <ol class="series-list">
+            <li class=""><span class="n">1</span><strong><a href="/notes/fede/meet-fede/">Meet Fede</a></strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class=""><span class="n">2</span><strong><a href="/notes/fede/database-receipts/">The database keeps the receipts</a></strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class="here"><span class="n">3</span><strong>Alerts in a minute, changes in one click</strong><p>A real production alert answered in 70 seconds, one change request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class="soon"><span class="n">4</span><strong>Less advice, more checks</strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="soon"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the question that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
+          </ol>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <a href="/#notes">← Back to notes</a>
+      <span>Kevin Mamaqi Kapllani · Barcelona</span>
+    </footer>
+  </div>
+  <script>
+    addEventListener("beforeprint", () => { for (const box of document.querySelectorAll("details")) box.open = true; });
+  </script>
+  <script type="module">
+    import PhotoSwipeLightbox from "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: "#article",
+      children: "a[data-pswp-width]",
+      pswpModule: () => import("https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js"),
+      showHideAnimationType: reduceMotion ? "none" : "zoom",
+      bgOpacity: 0.96,
+      padding: { top: 32, bottom: 56, left: 20, right: 20 },
+    });
+    lightbox.on("uiRegister", () => {
+      lightbox.pswp.ui.registerElement({
+        name: "custom-caption",
+        appendTo: "root",
+        onInit: (el, pswp) => {
+          pswp.on("change", () => {
+            const link = pswp.currSlide?.data?.element;
+            const caption = link?.closest("figure:not(.slack)")?.querySelector("figcaption")?.textContent;
+            el.textContent = caption ?? link?.querySelector("img")?.alt ?? "";
+          });
+        },
+      });
+    });
+    lightbox.init();
+  </script>
+</body>
+</html>
