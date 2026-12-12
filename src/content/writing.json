@@ -1,5 +1,14 @@
 [
   {
+    "title": "Less advice, more checks: how Fede is built",
+    "source": "Fede series, part 4 of 6 · each::labs",
+    "category": "technical",
+    "date": "2026-12-12",
+    "href": "/notes/fede/less-advice-more-checks/",
+    "external": false,
+    "summary": "How Fede, an AI engineering agent in Slack, is built: a gateway, one model turn, small scripts with tests, and rules that moved from the prompt into code."
+  },
+  {
     "title": "Alerts answered in a minute, changes behind one click",
     "source": "Fede series, part 3 of 6 · each::labs",
     "category": "technical",
