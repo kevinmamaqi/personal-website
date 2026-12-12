@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f3ec" />
+  <script src="/theme.js"></script>
+  <meta name="author" content="Kevin Mamaqi Kapllani" />
+  <meta name="description" content="How Fede, an AI engineering agent in Slack, is built: a gateway, one model turn, small scripts with tests, and rules that moved from the prompt into code." />
+  <link rel="canonical" href="https://kevinmamaqi.com/notes/fede/less-advice-more-checks/" />
+  <link rel="home" href="https://kevinmamaqi.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Kevin Mamaqi" />
+  <meta property="og:title" content="Less advice, more checks: how Fede is built" />
+  <meta property="og:description" content="How Fede, an AI engineering agent in Slack, is built: a gateway, one model turn, small scripts with tests, and rules that moved from the prompt into code." />
+  <meta property="og:url" content="https://kevinmamaqi.com/notes/fede/less-advice-more-checks/" />
+  <meta property="og:image" content="https://kevinmamaqi.com/notes/fede/images/og-less-advice-more-checks.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Drawing of Fede, a round black cat in a red bow tie. Part 4 of 6: Less advice, more checks: how Fede is built" />
+  <meta property="article:published_time" content="2026-12-12" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Less advice, more checks: how Fede is built" />
+  <meta name="twitter:description" content="How Fede, an AI engineering agent in Slack, is built: a gateway, one model turn, small scripts with tests, and rules that moved from the prompt into code." />
+  <meta name="twitter:image" content="https://kevinmamaqi.com/notes/fede/images/og-less-advice-more-checks.jpg" />
+  <title>Less advice, more checks: how Fede is built · Kevin Mamaqi</title>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Less advice, more checks: how Fede is built",
+  "description": "How Fede, an AI engineering agent in Slack, is built: a gateway, one model turn, small scripts with tests, and rules that moved from the prompt into code.",
+  "datePublished": "2026-12-12",
+  "dateModified": "2026-12-12",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "Kevin Mamaqi Kapllani",
+    "url": "https://kevinmamaqi.com/"
+  },
+  "mainEntityOfPage": "https://kevinmamaqi.com/notes/fede/less-advice-more-checks/",
+  "image": "https://kevinmamaqi.com/notes/fede/images/og-less-advice-more-checks.jpg",
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Fede, our engineering agent"
+  },
+  "position": 4
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;family=Lato:wght@400;700;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/note.css" />
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="site-name" href="/">Kevin Mamaqi</a>
+      <a class="back-link" href="/#notes">← Back to notes</a>
+    </header>
+
+    <main id="article" tabindex="-1">
+      <article class="longform">
+        <header class="article-head">
+          <p class="eyebrow">Engineering agents · each::labs · Part 4</p>
+          <h1>Less advice, more checks: how Fede is built</h1>
+          <p class="dek">Most of Fede is ordinary code. The model is one layer in the middle. What sits above it decides what it sees, and what sits below decides what its output may do.</p>
+          <div class="meta">
+            <span>each::labs</span>
+            <span>4 min read</span>
+          </div>
+          <p class="series-line">Part 4 of 6 in <a href="#series">Fede, our engineering agent</a></p>
+        </header>
+
+        <div class="copy">
+            <p>When something goes wrong with an agent, the quick fix is one more sentence in the prompt. We did that many times. The fixes that lasted were different: they moved the rule out of the prompt and into code, with a test.</p>
+            <p>This part covers three things: the layers Fede is made of, the difference between advice and permission, and what happened when we deleted most of the prompt.</p>
+        </div>
+
+        <section class="section" id="built" aria-labelledby="built-title">
+          <h2 id="built-title">How it is built</h2>
+          <div class="copy"><p>Most of Fede is ordinary code. The model is one layer in the middle. The layers above it decide what it sees, and the layers below decide what its output may do.</p></div>
+
+          <figure class="diagram" aria-labelledby="f-arch">
+            <p class="diagram-title" id="f-arch">Figure 1 · Fede’s architecture, from request to system</p>
+            <div class="arch">
+              <div>
+                <div class="layer">
+                  <h4>1 · Requests<small>How work reaches Fede</small></h4>
+                  <div class="nodes">
+                    <div class="node person"><span class="who">Person</span><strong>A mention or a direct message</strong><small>in Slack</small></div>
+                    <div class="node person"><span class="who">Person</span><strong>A button click</strong><small>Approve, Reject, Escalate</small></div>
+                    <div class="node system"><span class="who">System</span><strong>An alert</strong><small>posted by the paging tool</small></div>
+                    <div class="node code"><span class="who">Code</span><strong>A schedule</strong><small>reports, digests, checks</small></div>
+                  </div>
+                </div>
+                <p class="hop">↓ the message, plus who sent it and from where</p>
+                <div class="layer">
+                  <h4>2 · Gateway<small>Open source</small></h4>
+                  <div class="nodes">
+                    <div class="node code"><span class="who">Code</span><strong>Keeps the Slack connection</strong><small>and decides which channels and people are admitted</small></div>
+                    <div class="node code"><span class="who">Code</span><strong>One session per thread</strong><small>so a conversation has a memory</small></div>
+                    <div class="node code"><span class="who">Code</span><strong>Attaches trusted metadata</strong><small>sender, channel, real mention or not</small></div>
+                  </div>
+                </div>
+                <p class="hop">↓ a short prompt, the thread and the metadata</p>
+                <div class="layer">
+                  <h4>3 · The agent turn<small>Where the model works</small></h4>
+                  <div class="nodes">
+                    <div class="node"><span class="who">Model</span><strong>Decides the kind of work</strong><small>answer, triage, change, review, code…</small></div>
+                    <div class="node"><span class="who">Model</span><strong>Reads the rules for that kind</strong><small>and only those</small></div>
+                    <div class="node"><span class="who">Model</span><strong>Works in a shell</strong><small>reads, searches, calls adapters</small></div>
+                  </div>
+                </div>
+                <p class="hop">↓ shell commands</p>
+                <div class="layer">
+                  <h4>4 · Adapters<small>Small scripts with tests</small></h4>
+                  <div class="nodes">
+                    <div class="node code"><span class="who">Code</span><strong>Read adapters</strong><small>bounded, read-only queries</small></div>
+                    <div class="node code"><span class="who">Code</span><strong>Write adapters</strong><small>dry run, a fingerprint of the change, read-back</small></div>
+                    <div class="node code"><span class="who">Code</span><strong>Code-host adapters</strong><small>own branches only, one open pull request per ticket</small></div>
+                  </div>
+                </div>
+                <p class="hop">↓ API calls</p>
+                <div class="layer">
+                  <h4>5 · Systems<small>What Fede can reach</small></h4>
+                  <div class="nodes">
+                    <div class="node system"><span class="who">System</span><strong>Slack</strong></div>
+                    <div class="node system"><span class="who">System</span><strong>GitHub</strong></div>
+                    <div class="node system"><span class="who">System</span><strong>Issue tracker</strong></div>
+                    <div class="node system"><span class="who">System</span><strong>Databases</strong><small>read-only</small></div>
+                    <div class="node system"><span class="who">System</span><strong>Logs and metrics</strong><small>read-only</small></div>
+                    <div class="node system"><span class="who">System</span><strong>Back office</strong><small>our admin tool, development and production</small></div>
+                  </div>
+                </div>
+              </div>
+              <aside class="arch-side" aria-label="Parts that sit beside the main path">
+                <h4>Kept as records</h4>
+                <div class="node code"><span class="who">Code</span><strong>Approval records</strong><small>one per plan, never deleted by the script</small></div>
+                <div class="node code"><span class="who">Code</span><strong>Run progress</strong><small>so background work can resume</small></div>
+                <div class="node code"><span class="who">Code</span><strong>Notes</strong><small>a short memory file and daily notes</small></div>
+                <h4>Running without a model</h4>
+                <div class="node code"><span class="who">Code</span><strong>Review poller</strong><small>every 2 minutes: who asked, what is allowed to merge</small></div>
+                <div class="node code"><span class="who">Code</span><strong>Release driver</strong><small>development only, not live yet</small></div>
+                <div class="node code"><span class="who">Code</span><strong>Instruction sync</strong><small>a merge is the deploy</small></div>
+                <h4>Running in the background</h4>
+                <div class="node"><span class="who">Model</span><strong>Coding runs and review runs</strong><small>separate model sessions with a time limit</small></div>
+              </aside>
+            </div>
+            <figcaption>A request enters at the top and moves down. Count the boxes marked Code: only layer 3 and the background runs involve a model. One more way in is left out: a chat inside our back-office app, for data questions only.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>Two details do most of the safety work.</p>
+            <ul>
+              <li><strong>The gateway separates what was said from who said it.</strong> A message can claim anything. The sender and channel that the gateway attaches cannot be typed by a user, and Fede takes its permissions from those.</li>
+              <li><strong>Writes go through adapters.</strong> An adapter is a small script with tests that sits between the model and one system. It does a dry run by default and commits only the change the dry run printed.</li>
+            </ul>
+
+            <h3>Less advice, more checks</h3>
+            <p>The software around a model is called a <strong>harness</strong>: the prompt, the tools, the rules and the approvals. We make one decision about it again and again. When something goes wrong, does the fix go into the prompt or into the code?</p>
+            <p>A preprint from 1 December 2026, <a href="https://arxiv.org/abs/2612.02442">Freehand: The Bitter Lesson Comes to Agent Harnesses</a>, argues for less. Its harness gives the model a shell, a memory and a meter, and according to the abstract it beat each vendor’s own harness in all 11 settings tested, at about half the cost. Its last line: “As models grow stronger, the best harness is the one that decides the least.” I have read only the abstract, and nobody has repeated the results yet.</p>
+            <p>We agree, for one kind of rule. <strong>Advice</strong> tells the model how to work: what to read first, how to phrase an answer. A stronger model needs less of it, so we delete it. <strong>Permission</strong> decides whether an action is allowed at all: does this click count, is this production. That has to give the same answer every time, so we move it into code.</p>
+          </div>
+
+          <div class="copy">
+            <p>Most rules started as a sentence in the prompt. The ones that mattered moved. On 17 November a person and Fede each opened a pull request for the same ticket. The quick fix was one more sentence: “check first”. The next day the check was in the adapter instead, with a test. Seven rules and where each stands today are in the box below. The one still missing is the most interesting: nothing in code limits how big or how long a coding run gets.</p>
+          </div>
+
+          <details class="depth wide">
+            <summary>Rules that moved into code, and rules that have not <span>Reference</span></summary>
+            <div>
+          <figure class="diagram" aria-labelledby="f-moved">
+            <p class="diagram-title" id="f-moved">Table 1 · Rules that moved into code, and rules that have not</p>
+            <table class="grid-table">
+              <thead>
+                <tr><th scope="col">The rule</th><th scope="col">As advice it would read</th><th scope="col">Where it lives</th><th scope="col">Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Does this approval count?</th><td data-l="As advice">“Continue only when the requester has clearly agreed.”</td><td data-l="Now">An approval script with six possible answers. Only one of them allows a write.</td><td data-l="Status"><span class="pill a">In production</span></td></tr>
+                <tr><th scope="row">One pull request per ticket</th><td data-l="As advice">“Check for an open pull request before you start.”</td><td data-l="Now">The adapter that opens pull requests refuses when another open one names the same ticket.</td><td data-l="Status"><span class="pill a">In production</span></td></tr>
+                <tr><th scope="row">Is Fede allowed to approve this pull request?</th><td data-l="As advice">“Approve only low-risk changes.”</td><td data-l="Now">A list of critical paths, in code, such as database migrations and message queues. A change that touches one needs a person. Fede is allowed to approve everything else. Only in Fede’s own repository is it the other way round: a path has to be listed before Fede can approve it.</td><td data-l="Status"><span class="pill a">In production</span></td></tr>
+                <tr><th scope="row">Keep the prompt short</th><td data-l="As advice">“Keep the instructions concise.”</td><td data-l="Now">A test that fails above 14,000 characters.</td><td data-l="Status"><span class="pill a">In production</span></td></tr>
+                <tr><th scope="row">One coding run per ticket</th><td data-l="As advice">“Do not start if a run is already going.”</td><td data-l="Now">One claim per ticket, created in one atomic step. A second request gets the first run’s ID. The code and its tests are merged. Nothing calls it yet.</td><td data-l="Status"><span class="pill w">Not live yet</span></td></tr>
+                <tr><th scope="row">How to compute billed usage</th><td data-l="As advice">Reference pages that explain the data. This is what we have today.</td><td data-l="Now">Moving into one tested command, with the past wrong answers kept as test cases.</td><td data-l="Status"><span class="pill w">Not live yet</span></td></tr>
+                <tr><th scope="row">Limits on a coding run</th><td data-l="As advice">Split work over 1,000 lines. Stop after three failed test rounds. Stop after 3.5 hours. Use the memory and CPU limits.</td><td data-l="Now">Nowhere else. Nothing in code counts the lines, the rounds or the hours.</td><td data-l="Status"><span class="pill">Still an instruction</span></td></tr>
+              </tbody>
+            </table>
+            <figcaption>Not every rule has earned its move into code. The last row is the list we watch.</figcaption>
+          </figure>
+            </div>
+          </details>
+
+          <div class="copy">
+            <p>Because the checks now live in code, we could cut the text. On 29 November one change shrank the instructions Fede can read from 933 KB to 238 KB, the prompt loaded on every turn from 26 KB to 13.5 KB, and the test run from 116 to 28 seconds. Every gate in this article survived. We have not measured whether Fede’s answers got better.</p>
+          </div>
+
+          <details class="depth">
+            <summary>Where Fede can write, and what guards each write <span>Reference</span></summary>
+          <div>
+                        <table class="grid-table">
+              <thead>
+                <tr><th scope="col">System</th><th scope="col">Fede uses it to</th><th scope="col">What guards a write</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">GitHub, as an app</th><td data-l="Used to">Push branches and open pull requests</td><td data-l="Guard">Its own branch prefix. One open pull request per ticket, matched by the ticket number in the title or branch. It cannot merge its own work.</td></tr>
+                <tr><th scope="row">GitHub, as a reviewer</th><td data-l="Used to">Review, push fix commits, approve and merge other people’s pull requests</td><td data-l="Guard">Critical paths are listed in code. Merge checks run on facts fetched just before the merge. Never on Fede’s own pull requests.</td></tr>
+                <tr><th scope="row">Issue tracker</th><td data-l="Used to">Create tickets, comment, edit descriptions</td><td data-l="Guard">It cannot rename or delete.</td></tr>
+                <tr><th scope="row">Back office, development and production</th><td data-l="Used to">Change catalog entries, pricing rules and access settings</td><td data-l="Guard">Dry run, posted plan, stored approval, a fingerprint that pins the change, a separate confirmation for production, read-back.</td></tr>
+                <tr><th scope="row">Our own model API</th><td data-l="Used to">Run paid test calls on development</td><td data-l="Guard">A small number of calls per ticket. More needs a click.</td></tr>
+                <tr><th scope="row">Listed failed-message queues</th><td data-l="Used to">Clear a queue during an incident</td><td data-l="Guard">Only queues on a list. A person clicks within 15 minutes. The state is checked again before the write. A switch turns it off.</td></tr>
+              </tbody>
+            </table>
+            <p>Everything else is read-only: databases, logs, metrics and the paging tool. In a Slack channel a person has to mention Fede. Alerts from the paging tool and direct messages are the exceptions. No adapter exists for deploying to production, restarting a service or changing production infrastructure.</p>
+          </div>
+          </details>
+          <details class="depth">
+            <summary>Which models does Fede use? <span>Technical detail</span></summary>
+            <div class="copy">
+              <p>Chat turns run on one vendor’s model. Coding runs and pull request reviews run on another vendor’s model.</p>
+              <p>One rule here is worth copying. In the release path, which is built and tested but not live yet, the model that verifies a change is not allowed to be the model that wrote it. The code refuses the writer’s model by name. A second opinion from the same model is a weaker check.</p>
+            </div>
+          </details>
+          <details class="depth">
+            <summary>What happens when something restarts halfway? <span>Technical detail</span></summary>
+            <div class="copy">
+              <p>The state that matters is stored outside the model’s conversation. An approval is claimed in one atomic step before the command runs, so a retry finds it taken. A background run writes a progress file.</p>
+              <p>One rule covers the awkward case: if a write may or may not have happened, it is never retried automatically. The run stops and a person looks.</p>
+            </div>
+          </details>
+          <details class="depth">
+            <summary>Does more documentation help? A small test <span>Experiment</span></summary>
+            <div class="copy">
+              <p>We tested this on one task: write the query that reports a customer’s daily usage. We gave a model three versions of our repository, with the full instructions, with only the relevant ones, and with almost none. Each version got three attempts, and we scored the query against known results.</p>
+              <p>Only the full version offered all 105 instruction files. Across all nine runs, seven of them were ever opened. Four of the six runs that had the fuller instructions made the same mistake: they added up charges for requests that had failed. The version with almost no instructions scored slightly better at the median, 8 out of 10 against 7, and made different mistakes. It also read more than twice as many tokens, because the model went looking in the code.</p>
+              <p>More text did not produce the right number. So the fix we are making is not a better explanation. It is a tested command that owns the query. This was one task, outside production, so I treat it as a direction and not as proof.</p>
+            </div>
+          </details>
+        </section>
+
+
+        <div class="copy">
+          <h3>Extra resources</h3>
+          <ul>
+              <li><a href="https://arxiv.org/abs/2612.02442">Freehand: The Bitter Lesson Comes to Agent Harnesses</a>: the preprint that argues for a harness that decides less.</li>
+              <li><a href="https://www.anthropic.com/research/writing-tools-for-agents">Writing tools for agents</a>: Anthropic on designing the tools a model calls.</li>
+          </ul>
+        </div>
+
+        <section class="section" id="series" aria-labelledby="series-title">
+          <h2 id="series-title">The series</h2>
+          <div class="copy"><p>Next, part 5: What we measured, and ten things that broke. Coming soon.</p></div>
+          <ol class="series-list">
+            <li class=""><span class="n">1</span><strong><a href="/notes/fede/meet-fede/">Meet Fede</a></strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class=""><span class="n">2</span><strong><a href="/notes/fede/database-receipts/">The database keeps the receipts</a></strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class=""><span class="n">3</span><strong><a href="/notes/fede/alerts-in-a-minute/">Alerts in a minute, changes in one click</a></strong><p>A real production alert answered in 70 seconds, one change request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class="here"><span class="n">4</span><strong>Less advice, more checks</strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="soon"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the question that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
+          </ol>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <a href="/#notes">← Back to notes</a>
+      <span>Kevin Mamaqi Kapllani · Barcelona</span>
+    </footer>
+  </div>
+  <script>
+    addEventListener("beforeprint", () => { for (const box of document.querySelectorAll("details")) box.open = true; });
+  </script>
+  <script type="module">
+    import PhotoSwipeLightbox from "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: "#article",
+      children: "a[data-pswp-width]",
+      pswpModule: () => import("https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js"),
+      showHideAnimationType: reduceMotion ? "none" : "zoom",
+      bgOpacity: 0.96,
+      padding: { top: 32, bottom: 56, left: 20, right: 20 },
+    });
+    lightbox.on("uiRegister", () => {
+      lightbox.pswp.ui.registerElement({
+        name: "custom-caption",
+        appendTo: "root",
+        onInit: (el, pswp) => {
+          pswp.on("change", () => {
+            const link = pswp.currSlide?.data?.element;
+            const caption = link?.closest("figure:not(.slack)")?.querySelector("figcaption")?.textContent;
+            el.textContent = caption ?? link?.querySelector("img")?.alt ?? "";
+          });
+        },
+      });
+    });
+    lightbox.init();
+  </script>
+</body>
+</html>
