@@ -1,5 +1,14 @@
 [
   {
+    "title": "Build your own engineering agent, in four levels",
+    "source": "Fede series, part 6 of 6 · each::labs",
+    "category": "technical",
+    "date": "2026-12-14",
+    "href": "/notes/fede/build-your-own/",
+    "external": false,
+    "summary": "A four-level guide to building an engineering agent in Slack, from a bot that only talks to one that changes production behind approvals, with sample code."
+  },
+  {
     "title": "What we measured, and ten things that broke",
     "source": "Fede series, part 5 of 6 · each::labs",
     "category": "technical",
