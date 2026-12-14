@@ -1,5 +1,14 @@
 [
   {
+    "title": "What we measured, and ten things that broke",
+    "source": "Fede series, part 5 of 6 · each::labs",
+    "category": "technical",
+    "date": "2026-12-14",
+    "href": "/notes/fede/what-we-measured/",
+    "external": false,
+    "summary": "What we can and cannot measure about an AI engineering agent after two months, and ten things that went wrong, with what each one changed."
+  },
+  {
     "title": "Less advice, more checks: how Fede is built",
     "source": "Fede series, part 4 of 6 · each::labs",
     "category": "technical",

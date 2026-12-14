@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f3ec" />
+  <script src="/theme.js"></script>
+  <meta name="author" content="Kevin Mamaqi Kapllani" />
+  <meta name="description" content="What we can and cannot measure about an AI engineering agent after two months, and ten things that went wrong, with what each one changed." />
+  <link rel="canonical" href="https://kevinmamaqi.com/notes/fede/what-we-measured/" />
+  <link rel="home" href="https://kevinmamaqi.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Kevin Mamaqi" />
+  <meta property="og:title" content="What we measured, and ten things that broke" />
+  <meta property="og:description" content="What we can and cannot measure about an AI engineering agent after two months, and ten things that went wrong, with what each one changed." />
+  <meta property="og:url" content="https://kevinmamaqi.com/notes/fede/what-we-measured/" />
+  <meta property="og:image" content="https://kevinmamaqi.com/notes/fede/images/og-what-we-measured.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Drawing of Fede, a round black cat in a red bow tie. Part 5 of 6: What we measured, and ten things that broke" />
+  <meta property="article:published_time" content="2026-12-14" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="What we measured, and ten things that broke" />
+  <meta name="twitter:description" content="What we can and cannot measure about an AI engineering agent after two months, and ten things that went wrong, with what each one changed." />
+  <meta name="twitter:image" content="https://kevinmamaqi.com/notes/fede/images/og-what-we-measured.jpg" />
+  <title>What we measured, and ten things that broke · Kevin Mamaqi</title>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "What we measured, and ten things that broke",
+  "description": "What we can and cannot measure about an AI engineering agent after two months, and ten things that went wrong, with what each one changed.",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "Kevin Mamaqi Kapllani",
+    "url": "https://kevinmamaqi.com/"
+  },
+  "mainEntityOfPage": "https://kevinmamaqi.com/notes/fede/what-we-measured/",
+  "image": "https://kevinmamaqi.com/notes/fede/images/og-what-we-measured.jpg",
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Fede, our engineering agent"
+  },
+  "position": 5
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Inter:wght@400;550;650&amp;family=Lato:wght@400;700;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/note.css" />
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="site-name" href="/">Kevin Mamaqi</a>
+      <a class="back-link" href="/#notes">← Back to notes</a>
+    </header>
+
+    <main id="article" tabindex="-1">
+      <article class="longform">
+        <header class="article-head">
+          <p class="eyebrow">Engineering agents · each::labs · Part 5</p>
+          <h1>What we measured, and ten things that broke</h1>
+          <p class="dek">Numbers about agents are easy to inflate. Which of ours are activity, which are outcomes, and what went wrong in the first two months?</p>
+          <div class="meta">
+            <span>each::labs</span>
+            <span>7 min read</span>
+          </div>
+          <p class="series-line">Part 5 of 6 in <a href="#series">Fede, our engineering agent</a></p>
+        </header>
+
+        <div class="with-spot">
+          <div class="copy">
+            <p>I sort agent numbers into two kinds. Activity is how much the agent did. Outcome is what happened because of it. Most reports, including my first drafts, are mostly activity.</p>
+            <p>This part covers three things: what we can and cannot measure, the question that worries me, and ten failures with what each one changed.</p>
+          </div>
+          <figure class="spot">
+            <a class="zoom" href="/notes/fede/images/fede-mishap-1024.webp" data-pswp-width="1024" data-pswp-height="1024" aria-label="Open a larger view"><img src="/notes/fede/images/fede-mishap.webp" width="480" height="480" alt="Drawing of Fede sitting next to a knocked-over cup and a small puddle, looking away from it." loading="lazy" decoding="async" /></a>
+          </figure>
+        </div>
+
+        <section class="section" id="numbers" aria-labelledby="numbers-title">
+          <h2 id="numbers-title">What we can and cannot measure</h2>
+          <div class="copy"><p>We can show how far Fede reaches and how fast it answers. We cannot show how much time it saves, so we do not claim it.</p></div>
+          <div class="copy">
+            <p>Numbers about agents are easy to inflate, so I sort them into two kinds. <strong>Activity</strong> is how much Fede did: reviews written, minutes to answer. <strong>Outcome</strong> is what happened because of it: changes merged, defects avoided, hours saved. We have good activity numbers, one partial outcome number, and no measure of time saved. These figures cover Fede’s first two months, counted again on 5 December.</p>
+          </div>
+
+          <details class="depth wide">
+            <summary>The headline numbers, with their fine print <span>Reference</span></summary>
+            <div>
+          <figure class="diagram" aria-labelledby="f-fine">
+            <p class="diagram-title" id="f-fine">Table 1 · The four headline numbers, with their fine print</p>
+            <table class="grid-table">
+              <thead>
+                <tr><th scope="col">Number</th><th scope="col">What it counts</th><th scope="col">Period and size</th><th scope="col">Kind</th><th scope="col">What it cannot tell you</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row" class="num">664</th><td data-l="Counts">Pull requests with at least one review from Fede</td><td data-l="Period">7 Oct to 5 Dec 2026</td><td data-l="Kind"><span class="pill">Activity</span></td><td data-l="Limit">Whether the reviews were right. A comment counts like an approval.</td></tr>
+                <tr><th scope="row" class="num">9.9 min</th><td data-l="Counts">Median time from a pull request being opened to Fede’s first review</td><td data-l="Period">The 100 most recent, opened 27 Nov to 4 Dec</td><td data-l="Kind"><span class="pill">Activity</span></td><td data-l="Limit">Depth. One in ten waited over 10 hours.</td></tr>
+                <tr><th scope="row" class="num">58–70 s</th><td data-l="Counts">From a production alert to Fede’s triage note in the thread, with nobody asking</td><td data-l="Period">Three alerts, 2 to 5 Dec</td><td data-l="Kind"><span class="pill">Activity</span></td><td data-l="Limit">Whether the note was right. Three observations, not a distribution.</td></tr>
+                <tr><th scope="row" class="num">37 of 51</th><td data-l="Counts">Pull requests opened by Fede’s user account that were merged</td><td data-l="Period">29 Oct to 4 Dec, one repository</td><td data-l="Kind"><span class="pill a">Outcome</span></td><td data-l="Limit">Whether the merged code was right. Reverts and defects are not tracked.</td></tr>
+              </tbody>
+            </table>
+            <figcaption>The “Kind” column is the one to check in anybody’s agent report, including this one. Count how many rows say outcome.</figcaption>
+          </figure>
+            </div>
+          </details>
+
+          <figure class="diagram chart" aria-labelledby="f-weekly">
+            <p class="diagram-title" id="f-weekly">Figure 1 · Pull requests that received a review from Fede, by week <span class="pill">Activity</span></p>
+            <h4>About 100 reviewed pull requests a week by the second month</h4>
+            <p class="sub">By the week the pull request was opened. Weeks start on the Monday shown. Total: 664.</p>
+            <ol class="cols" aria-label="Pull requests reviewed per week: 5 in the first, partial week, then 43, 24, 81, 84, 98, 104, 131, and 94 in the last, partial week.">
+              <li class="partial" style="--h:3.8%"><b>5*</b></li>
+              <li style="--h:32.8%"><b>43</b></li>
+              <li style="--h:18.3%"><b>24</b></li>
+              <li style="--h:61.8%"><b>81</b></li>
+              <li style="--h:64.1%"><b>84</b></li>
+              <li style="--h:74.8%"><b>98</b></li>
+              <li style="--h:79.4%"><b>104</b></li>
+              <li style="--h:100%"><b>131</b></li>
+              <li class="partial" style="--h:71.8%"><b>94*</b></li>
+            </ol>
+            <ol class="cols-x" aria-hidden="true">
+              <li>5 Oct*</li><li>12</li><li>19</li><li>26</li><li>2 Nov</li><li>9</li><li>16</li><li>23</li><li>30*</li>
+            </ol>
+            <figcaption>* Partial weeks: Fede’s first review was on 7 October, and the last week runs to 5 December only. The same five or six engineers kept asking for reviews, week after week. That is adoption by a small team. It says nothing about whether the reviews were right. Source: GitHub search, counted 5 December 2026.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <p><strong>Always ask for the denominator.</strong> “664 reviews” sounds like a lot until you ask “out of how many?”. Fede does not review infrastructure configuration at all, so any share we quote depends on which repositories we count. A fair report says which.</p>
+          </div>
+
+          <div class="copy">
+            <h3>Speed</h3>
+            <p>For the 100 most recent pull requests Fede reviewed, the first review came a median of <strong>2.6 minutes</strong> after someone asked for it, and 9.9 minutes after the pull request was opened. One in ten still waited more than ten hours, mostly drafts and late requests.</p>
+
+            <h3>The question that worries me</h3>
+            <p>A fast reviewer gets trusted quickly. On many small changes, Fede’s approval is the one that lets a pull request merge, and code decides which paths always need a person as well.</p>
+            <p>That is a lot of trust in a reviewer whose miss rate we have not measured. Until we count defects and reverts after a Fede approval, the review numbers are activity, not quality.</p>
+
+            <h3>Outcome: the code Fede writes</h3>
+            <p>Fede writes code under two GitHub identities: a user account and an app. The user account opened 51 pull requests in our backend repository between 29 October and 4 December. <strong>37 were merged</strong> and 14 were closed without merging. None was merged by that account. The app’s most recent 100 pull requests, from 12 October to 4 December, show 61 merged, 34 closed and 5 still open.</p>
+            <p>Merged is not the same as correct. The closed ones were mostly too big: a median of 1,510 lines changed, against 203 for the merged ones. On 18 November we asked for smaller pieces of work. Before that, 23 of 37 were merged, with a median of 540 lines. Since then, 14 of 14, with a median of 260. A small sample, and encouraging rather than proven.</p>
+          </div>
+
+          <details class="depth">
+            <summary>How fast is Fede in Slack? <span>Observations</span></summary>
+            <div class="copy">
+              <p>A script can read turn times from session logs, but we have no stored output from it since the clean-up. So these come from reading 14 threads from 2 to 5 December and noting the timestamps. They are observations, not averages.</p>
+              <ul>
+                <li>An alert to a triage note: 58, 63 and 70 seconds.</li>
+                <li>A question to an answer from data: about 1 to 5 minutes. One took more than 6 and was wrong.</li>
+                <li>A change request to a dry run with an Approve button: 1 to 3 minutes.</li>
+                <li>A go-ahead to a pull request with its tests passing: 9, 19 and 28 minutes.</li>
+                <li>Waiting for a person: 13 minutes for a go-ahead, 18 minutes for an approval nobody noticed, 3 hours to spot a dropped change, 7 hours for a request where nobody tagged Fede.</li>
+              </ul>
+              <p>In most threads, the longest wait was for a person.</p>
+            </div>
+          </details>
+          <details class="depth wide">
+            <summary>The fine print for the other numbers <span>Reference</span></summary>
+            <div>
+            <table class="grid-table">
+              <thead>
+                <tr><th scope="col">Number</th><th scope="col">What it counts</th><th scope="col">Period and size</th><th scope="col">Kind</th><th scope="col">What it cannot tell you</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row" class="num">2.6 min</th><td data-l="Counts">Median time from a review request to Fede’s first review</td><td data-l="Period">81 of the same 100, where the request is recorded</td><td data-l="Kind"><span class="pill">Activity</span></td><td data-l="Limit">Depth, and the 19 without a recorded request.</td></tr>
+                <tr><th scope="row" class="num">37 min</th><td data-l="Counts">Median time from open to merge for the 37 merged pull requests Fede wrote</td><td data-l="Period">29 Oct to 4 Dec, one repository</td><td data-l="Kind"><span class="pill">Activity</span></td><td data-l="Limit">Review depth. It is driven by very small changes, and the slowest tenth took over 18 hours.</td></tr>
+                <tr><th scope="row" class="num">933 → 238 KB</th><td data-l="Counts">Instruction files the agent can read</td><td data-l="Period">One change on 29 Nov, measured from the repository</td><td data-l="Kind"><span class="pill">Input</span></td><td data-l="Limit">Whether answers improved. No after-measurement exists.</td></tr>
+                <tr><th scope="row" class="num">53 of 54</th><td data-l="Counts">The classifier picks the right kind of work</td><td data-l="Period">Hand-written examples, 28 Nov</td><td data-l="Kind"><span class="pill">Offline eval</span></td><td data-l="Limit">Real messages. It is an upper bound until real traffic is read.</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </details>
+
+          <div class="callout">
+            <p><strong>What we cannot say.</strong> We have not measured time saved, so there is no “X hours a week” in this article. We cannot give a cost per pull request, because we have not recorded what each coding run spends. We have no count of defects or reverts after a Fede review. And Slack gives us no exact count of how many people ask Fede things. <a href="/notes/fede/meet-fede/#month">The month in detail</a> shows what sampling can tell.</p>
+          </div>
+
+          <div class="copy">
+            <p>Why so careful? In <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">a 2025 study by METR</a>, developers using AI tools took 19% longer while believing they were faster. METR <a href="https://metr.org/blog/2026-02-24-uplift-update/">has since said</a> that result is out of date, but the lesson holds: how fast something feels is not a measurement. Next we plan to count <strong>active human minutes per accepted change</strong>, failed attempts included.</p>
+          </div>
+        </section>
+
+        <section class="section" id="failures" aria-labelledby="failures-title">
+          <h2 id="failures-title">What went wrong</h2>
+          <div class="copy"><p>Most failures were not the model reasoning badly. They were two things happening at once, or nobody noticing that Fede was waiting.</p></div>
+          <div class="copy">
+              <p>The part I would most want to read in someone else’s article. All of this happened between October and December 2026. In almost every case a person found the problem by looking at the real system: a public page, a bill, their own test.</p>
+            </div>
+
+          <figure class="diagram" aria-labelledby="f-failures">
+            <p class="diagram-title" id="f-failures">Table 2 · Ten failures, and what each one changed</p>
+            <table class="grid-table">
+              <thead>
+                <tr><th scope="col">What happened</th><th scope="col">What it cost</th><th scope="col">What we changed</th><th scope="col">Now</th></tr>
+              </thead>
+              <tbody>
+                <tr class="group"><th scope="rowgroup" colspan="4">Two things at once. These are ordinary bugs of state and timing, and they need ordinary fixes: one owner, one record, a check before acting.</th></tr>
+                <tr>
+                  <th scope="row">Two pull requests for one ticket</th>
+                  <td data-l="Cost">A person and Fede each opened one for the same ticket. Elsewhere, a replaced pull request stayed open for almost two days.</td>
+                  <td data-l="Changed">The adapter now refuses a second open pull request for a ticket. The code for one claim per ticket is written and tested, and not connected yet.</td>
+                  <td data-l="Now"><span class="pill a">Fixed</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">A change lost between two approvals</th>
+                  <td data-l="Cost">Someone asked for several changes in production. Only one plan of a kind can wait in a thread, so a newer plan replaced an older one. Two changes were left undone until the requester noticed them missing on the public page.</td>
+                  <td data-l="Changed">Nothing yet. The lesson is to put a batch into one plan, and to end a batch with a list read from the system: done, and not done.</td>
+                  <td data-l="Now"><span class="pill w">Open</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">A button that did nothing</th>
+                  <td data-l="Cost">Fede’s own Escalate button showed as selected, but the action was lost when a new message interrupted the turn. A person noticed that no escalation had been posted.</td>
+                  <td data-l="Changed">Fede found the cause in the same thread and had a fix ready for review about 19 minutes after the go-ahead. I have not confirmed that it is live.</td>
+                  <td data-l="Now"><span class="pill">Partly fixed</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">The same action twice</th>
+                  <td data-l="Cost">Two fixes in the history are for doing something twice: a development release and its test calls after a restart, and a row of buttons posted again after its outcome was known. I have no record that either one cost us anything.</td>
+                  <td data-l="Changed">Each case was fixed in the agent’s own code.</td>
+                  <td data-l="Now"><span class="pill a">Fixed</span></td>
+                </tr>
+                <tr class="group"><th scope="rowgroup" colspan="4">A wrong answer looks exactly like a right one. Fede writes fluently either way, so a definition that matters has to live in code that has tests.</th></tr>
+                <tr>
+                  <th scope="row">A wrong number, stated with confidence</th>
+                  <td data-l="Cost">A data question was answered with a query that left out one category and used the wrong time zone. The totals did not match another source. The answer carried a one-line caveat that nobody, Fede included, treated as important, and an engineer found the cause.</td>
+                  <td data-l="Changed">Queries that carry a business definition are moving out of the documentation and into tested commands. That is not live yet.</td>
+                  <td data-l="Now"><span class="pill w">Open</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">“Is anything left?” answered wrong, twice</th>
+                  <td data-l="Cost">After a large change made in four approved batches, the requester asked whether anything remained. Fede’s answer was incomplete twice. They had to ask three times.</td>
+                  <td data-l="Changed">Nothing yet. “Done” has to come from a fresh read of the system and not from the conversation so far.</td>
+                  <td data-l="Now"><span class="pill w">Open</span></td>
+                </tr>
+                <tr class="group"><th scope="rowgroup" colspan="4">Tasks that were too big. Small tasks keep mistakes cheap.</th></tr>
+                <tr>
+                  <th scope="row">Pull requests too large to review</th>
+                  <td data-l="Cost">One added 4,800 lines in 11 commits, another 2,844 in 19. Both were closed. In that week 13 of Fede’s pull requests were closed without merging.</td>
+                  <td data-l="Changed">Work well over 1,000 lines is split into tickets before a coding run starts. Since then the largest has been 693 lines. The rule is still an instruction.</td>
+                  <td data-l="Now"><span class="pill">Partly fixed</span></td>
+                </tr>
+                <tr class="group"><th scope="rowgroup" colspan="4">The plumbing around the agent. Access, tooling and hand-overs fail in boring ways.</th></tr>
+                <tr>
+                  <th scope="row">A person as the message bus</th>
+                  <td data-l="Cost">In one working session, many prompts did nothing except carry text between a coding assistant and Fede.</td>
+                  <td data-l="Changed">Every post about a coding run now ends with one status line a program can read: state, ticket, pull request, next step. We have not counted again.</td>
+                  <td data-l="Now"><span class="pill">Partly fixed</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">The workspace is weaker than CI</th>
+                  <td data-l="Cost">Fede’s workspace cannot run containers or a browser, and heavy tests time out under its limits. People do the browser checks.</td>
+                  <td data-l="Changed">The plan is to move the heavy checks to CI, where they already run.</td>
+                  <td data-l="Now"><span class="pill w">Open</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Expired access</th>
+                  <td data-l="Cost">An access token expired and review work stopped until a person renewed it.</td>
+                  <td data-l="Changed">The review program now survives an expired token and warns ahead, and a daily check looks for tokens about to expire.</td>
+                  <td data-l="Now"><span class="pill">Partly fixed</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <figcaption>“Fixed” means a check in code with a test. “Partly fixed” means it improved but can still happen, or the fix is not confirmed live. “Open” means we know and have not solved it.</figcaption>
+          </figure>
+
+          <div class="copy">
+            <h3>Waiting is the quiet failure</h3>
+            <p>One pattern is not in the table, because nothing broke. Fede stopped and waited correctly many times, and nobody noticed: 18 minutes for a click in the Friday request, 7 hours in a thread where nobody had tagged it. An agent that waits needs to be as visible as one that acts. Ours is not yet.</p>
+
+            <h3>Assume the agent can be fooled</h3>
+            <p>An agent reads text other people wrote: tickets, logs, web pages. So the design assumes Fede can be fooled. It has no script for deploying to production or changing infrastructure, and code arrives as pull requests that people review. That matches <a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/">OWASP’s advice on prompt injection</a>: least access, and a person in front of anything risky.</p>
+          </div>
+        </section>
+
+
+        <div class="copy">
+          <h3>Extra resources</h3>
+          <ul>
+              <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR, 2025</a>: developers felt faster with AI tools and measured slower.</li>
+              <li><a href="https://metr.org/blog/2026-02-24-uplift-update/">METR, 2026</a>: why they changed the experiment. Read it with the one above.</li>
+              <li><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>: Anthropic on measuring an agent before you trust it.</li>
+          </ul>
+        </div>
+
+        <section class="section" id="series" aria-labelledby="series-title">
+          <h2 id="series-title">The series</h2>
+          <div class="copy"><p>Next, part 6: Build your own engineering agent, in four levels. Coming soon.</p></div>
+          <ol class="series-list">
+            <li class=""><span class="n">1</span><strong><a href="/notes/fede/meet-fede/">Meet Fede</a></strong><p>What the agent is, what it did in November, and real Slack threads with the team.</p></li><li class=""><span class="n">2</span><strong><a href="/notes/fede/database-receipts/">The database keeps the receipts</a></strong><p>Why every change the agent makes lands in the database with before, after and who, and why that makes an undo easy.</p></li><li class=""><span class="n">3</span><strong><a href="/notes/fede/alerts-in-a-minute/">Alerts in a minute, changes in one click</a></strong><p>A real production alert answered in 70 seconds, one change request minute by minute, and what Fede may do alone, with a click, and never.</p></li><li class=""><span class="n">4</span><strong><a href="/notes/fede/less-advice-more-checks/">Less advice, more checks</a></strong><p>The architecture, and why the rules that matter moved out of the prompt and into code.</p></li><li class="here"><span class="n">5</span><strong>What we measured, and what broke</strong><p>Activity versus outcome, the question that worries me, and ten failures with what each one changed.</p></li><li class="soon"><span class="n">6</span><strong>Build your own</strong><p>From a bot that can only talk to an agent that changes production, with code, and the six questions I would ask first.</p></li>
+          </ol>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <a href="/#notes">← Back to notes</a>
+      <span>Kevin Mamaqi Kapllani · Barcelona</span>
+    </footer>
+  </div>
+  <script>
+    addEventListener("beforeprint", () => { for (const box of document.querySelectorAll("details")) box.open = true; });
+  </script>
+  <script type="module">
+    import PhotoSwipeLightbox from "https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: "#article",
+      children: "a[data-pswp-width]",
+      pswpModule: () => import("https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js"),
+      showHideAnimationType: reduceMotion ? "none" : "zoom",
+      bgOpacity: 0.96,
+      padding: { top: 32, bottom: 56, left: 20, right: 20 },
+    });
+    lightbox.on("uiRegister", () => {
+      lightbox.pswp.ui.registerElement({
+        name: "custom-caption",
+        appendTo: "root",
+        onInit: (el, pswp) => {
+          pswp.on("change", () => {
+            const link = pswp.currSlide?.data?.element;
+            const caption = link?.closest("figure:not(.slack)")?.querySelector("figcaption")?.textContent;
+            el.textContent = caption ?? link?.querySelector("img")?.alt ?? "";
+          });
+        },
+      });
+    });
+    lightbox.init();
+  </script>
+</body>
+</html>
