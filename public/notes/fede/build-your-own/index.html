@@ -60,8 +60,28 @@
   <a class="skip-link" href="#article">Skip to article</a>
   <div class="page">
     <header class="site-header">
-      <a class="site-name" href="/">Kevin Mamaqi</a>
-      <a class="back-link" href="/#notes">← Back to notes</a>
+      <a class="site-name" href="/" aria-label="Kevin Mamaqi home">Kevin Mamaqi</a>
+      <nav id="site-navigation" class="nav" aria-label="Primary">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/#notes">Writing</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="site-header-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false">
+          <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <g class="theme-glyph theme-glyph--sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </g>
+            <path class="theme-glyph theme-glyph--moon" d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
+          </svg>
+        </button>
+        <button class="menu-toggle" type="button" data-menu-toggle aria-controls="site-navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <span class="sr-only">Open navigation menu</span>
+        </button>
+      </div>
     </header>
 
     <main id="article" tabindex="-1">
@@ -584,6 +604,18 @@ process.exit(Math.min(...runs) &gt;= 0.9 ? 0 : 1);</code></pre>
         </section>
       </article>
     </main>
+
+    <aside class="author" aria-label="About the author">
+      <p class="author-label">Written by</p>
+      <div>
+        <p class="author-lead"><strong>Kevin Mamaqi.</strong> I lead engineering teams that ship with agents, and I build the checks that keep them reliable.</p>
+        <p class="author-links">
+          <a href="/#about">About me</a>
+          <a href="/cv/">CV</a>
+          <a href="https://www.linkedin.com/in/kevinmamaqi" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+        </p>
+      </div>
+    </aside>
 
     <footer class="footer">
       <a href="/#notes">← Back to notes</a>

@@ -74,7 +74,7 @@ body:has(.cv-shell) {
 }
 
 .cv-contact a:hover {
-  color: var(--accent);
+  color: var(--signal);
 }
 
 .cv-section {
@@ -320,6 +320,23 @@ body:has(.cv-shell) {
   letter-spacing: 0.08em;
   text-align: right;
   text-transform: uppercase;
+}
+
+@media screen {
+  .cv-header h1 {
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .cv-section > h2 {
+    color: var(--signal);
+    font: 400 12px/1.5 var(--mono);
+    letter-spacing: 0.055em;
+  }
+
+  .cv-summary { line-height: 1.35; text-wrap: pretty; }
+  .cv-contact a:hover { color: var(--signal); }
 }
 
 @media (max-width: 860px) {

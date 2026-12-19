@@ -1,12 +1,12 @@
 // Printability analysis.
 //
-// A flower shade can be beautiful and still be unprintable. These checks run on
-// the radius field before anything is exported, and every build prints the
-// result, so a bad silhouette is caught in a second rather than six hours in.
+// The older vase path samples the radius field. The five catalogue shells
+// are inspected on the grown sheet and the closed, thickened mesh.
 
 import { checkManifold, signedVolume } from './mesh.js';
 import { maxStepToPrevious, minConvexTurnRadius, minSelfDistance, perimeter } from './curve.js';
 import { minSheetGap } from './shell.js';
+import { auditSolid } from './solid.js';
 
 export const PRINT_DEFAULTS = {
   nozzle: 0.4,
@@ -30,11 +30,10 @@ export const PRINT_DEFAULTS = {
   // overhang is bought with print time - and it belongs in the spec, where it
   // can be seen, rather than in a constant.
   shellLineWidth: 0.45, // perimeter extrusion width for a shell part
+  minLineWidth: 0.30,   // variable-width minimum per perimeter in PRINTING.md
   beadOverlap: 0.25,    // fraction of a bead that must sit on the bead below
-  // A grown shade prints in normal mode, not vase mode, so a single steep
-  // triangle is not a failure - a real printer bridges a few square millimetres
-  // of 70-degree wall without noticing. What matters is how much of the surface
-  // is steep, so the budget is an area fraction rather than an angle limit.
+  // An area budget is a screening heuristic. It cannot establish whether a
+  // particular unsupported span will bridge, especially on narrower beads.
   steepAreaFraction: 0.03,
 };
 
@@ -199,11 +198,10 @@ export function analyseShell(built, print = {}) {
   const area = surfaceArea(mesh) / 2;
   const steepFraction = area > 0 ? overhang.steepAreaMm2 / area : 0;
   const foldGuard = Math.max(6, s.wallThickness * 6);
-  const closest = minSheetGap(shell.positions, shell.faces, shell.vertexCount, { guard: foldGuard });
+  const closest = minSheetGap(shell.positions, shell.faces, shell.vertexCount, {
+    guard: foldGuard, halfAt: shell.halfAt,
+  });
   const sheetGap = closest.gap;
-  const foldThicknesses = closest.pair
-    ? closest.pair.map((i) => shell.halfAt[i] * 2)
-    : null;
   // halfAt holds half of each local full wall. Their sum is therefore the mean
   // of the two full walls: (2a + 2b) / 2 = a + b.
   const foldThreshold = closest.pair
@@ -218,6 +216,27 @@ export function analyseShell(built, print = {}) {
   const pathLength = volume / (p.nozzle * p.layerHeight);
 
   const issues = [];
+  if (!built.manifold?.watertight) issues.push('The solid has open, non-manifold or inconsistently wound edges.');
+  const solidIssue = auditSolid(mesh);
+  if (solidIssue) issues.push(solidIssue);
+  if (!(volume > 0) || !Number.isFinite(volume)) issues.push('Expected a finite, positive signed volume.');
+  if (bounds.min[2] !== 0) issues.push('The solid must sit on the bed at Z = 0.');
+  if (![p.layerHeight, p.shellLineWidth, p.minLineWidth, ...p.bed].every((v) => Number.isFinite(v) && v > 0)
+      || p.bed.length !== 3 || !(p.beadOverlap >= 0 && p.beadOverlap <= 1)
+      || !(p.steepAreaFraction >= 0 && p.steepAreaFraction <= 1)) {
+    issues.push('Invalid layer, bead, bed or overhang settings.');
+  }
+  // Measure the actual paired offsets, including taper and relief. A
+  // slicer's local toolpath width can still differ on a curved triangle.
+  let minThickness = Infinity;
+  for (let i = 0; i < shell.vertexCount; i++) {
+    const a = i * 3, b = (i + shell.vertexCount) * 3;
+    const v = mesh.positions;
+    minThickness = Math.min(minThickness, Math.hypot(v[b] - v[a], v[b + 1] - v[a + 1], v[b + 2] - v[a + 2]));
+  }
+  if (!Number.isFinite(minThickness) || minThickness + 1e-9 < 2 * p.minLineWidth) {
+    issues.push(`Wall ${minThickness.toFixed(3)} mm is too thin for two ${p.minLineWidth} mm lines.`);
+  }
   if (steepFraction > p.steepAreaFraction) {
     issues.push(
       `${overhang.steepAreaMm2.toFixed(0)}mm2 of surface is steeper than ${limitDeg.toFixed(0)}deg ` +
@@ -227,10 +246,10 @@ export function analyseShell(built, print = {}) {
         `or start growth lower down so the ruffles are broad rather than curled.`
     );
   }
-  if (sheetGap < foldThreshold) {
+  const critical = closest.critical;
+  if (critical?.margin < 0) {
     issues.push(
-      `A fold brings two sheets within ${sheetGap.toFixed(2)}mm; below ${foldThreshold.toFixed(2)}mm ` +
-        `the local ${foldThicknesses.map((t) => t.toFixed(2)).join('/')}mm walls fuse. Grow less, or scale the shade up.`
+      `Fold gap ${critical.gap.toFixed(2)} mm is below the local ${critical.threshold.toFixed(2)} mm threshold.`
     );
   }
   if (diameter > p.bed[0] || diameter > p.bed[1]) {
@@ -239,11 +258,9 @@ export function analyseShell(built, print = {}) {
   if (height > p.bed[2]) {
     issues.push(`Height ${height.toFixed(0)}mm exceeds the ${p.bed[2]}mm Z range.`);
   }
-  if (shell.strain > 0.03) {
-    issues.push(
-      `The growth solver left ${(shell.strain * 100).toFixed(1)}% mean edge strain, so the mesh is ` +
-        `still under load and the shape is not an equilibrium. Raise iterations, or grow less per stage.`
-    );
+  // Retain the original gate and check the returned positions as well.
+  if (![shell.strain, shell.finalStrain].every((n) => Number.isFinite(n) && n <= 0.03)) {
+    issues.push('Mean edge strain must be finite and at most 3% both during and after the final sweep.');
   }
 
   return {
@@ -256,14 +273,19 @@ export function analyseShell(built, print = {}) {
     foldGuard,
     foldPair: closest.pair,
     foldThreshold,
+    criticalFold: critical,
+    minThickness,
+    solidIssue,
     tightestTurn: NaN,
     maxOverhangDeg: overhang.maxDeg,
     overhangLimitDeg: limitDeg,
-    maxOverhangZ: NaN,
+    maxOverhangZ: overhang.maxZ,
     steepAreaMm2: overhang.steepAreaMm2,
     steepFraction,
     surfaceAreaMm2: area,
     strain: shell.strain,
+    finalStrain: shell.finalStrain,
+    peakStrain: shell.peakStrain,
     vertexCount: shell.vertexCount,
     pathLengthM: pathLength / 1000,
     volumeCm3: volume / 1000,
@@ -329,22 +351,28 @@ export function formatReport(name, analysis, manifold) {
 
 export { checkManifold };
 
+// Used before serialization and again before enabling a download. A prepared
+// report must also have passed the current solid audit in the worker.
+export function canExportShade({ analysis, manifold } = {}) {
+  return manifold?.watertight === true && analysis?.printable === true
+    && analysis.solidIssue === null && analysis.issues?.length === 0;
+}
+
 /**
  * Down-facing surface audit, for the parts that print in normal mode.
  *
  * A triangle whose normal points downward is printing over air. The angle from
  * vertical is asin(|nz|): 0 is a vertical wall, 90 is a flat ceiling.
  *
- * Two things are deliberately tolerated. Faces on the bed are not overhangs at
- * all, and the small ledge where a female thread begins is a sub-2 mm bridge
- * every printer handles. So the audit reports total *area* of steep down-facing
- * surface and compares it to a budget, rather than failing on a single triangle.
+ * Exclude faces entirely below the cutoff. The caller budgets total steep
+ * area. maxZ is the centroid height of the steepest triangle.
  */
 export function overhangAudit(mesh, { limitDeg = 50, ignoreBelowZ = 0.5 } = {}) {
   const { positions, indices } = mesh;
   const limit = Math.sin((limitDeg * Math.PI) / 180);
   let steepArea = 0;
   let maxDeg = 0;
+  let maxZ = null;
 
   for (let t = 0; t < indices.length; t += 3) {
     const a = indices[t] * 3;
@@ -369,9 +397,12 @@ export function overhangAudit(mesh, { limitDeg = 50, ignoreBelowZ = 0.5 } = {}) 
     if (nz >= 0) continue; // faces up or sideways: supported
     const sin = -nz / len;
     const deg = (Math.asin(Math.min(1, sin)) * 180) / Math.PI;
-    if (deg > maxDeg) maxDeg = deg;
+    if (deg > maxDeg) {
+      maxDeg = deg;
+      maxZ = (positions[a + 2] + positions[b + 2] + positions[c + 2]) / 3;
+    }
     if (sin > limit) steepArea += len / 2;
   }
 
-  return { steepAreaMm2: steepArea, maxDeg };
+  return { steepAreaMm2: steepArea, maxDeg, maxZ };
 }
