@@ -38,7 +38,7 @@ button { color: inherit; }
 .content.centered .lede, .content.centered .source { margin-left: auto; margin-right: auto; }
 .content.centered .source { margin-top: 0; }
 .content.top { justify-content: flex-start; padding-top: clamp(36px, 7vh, 90px); }
-.kicker { color: var(--warm); font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.kicker { color: var(--signal); font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
 h1, h2, .display { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; }
 h1 { max-width: 1040px; font-size: clamp(58px, 7.4vw, 112px); line-height: .92; }
 h2 { max-width: 1100px; font-size: clamp(45px, 5.2vw, 78px); line-height: .98; }
@@ -55,11 +55,11 @@ em { color: var(--warm); font-style: italic; }
 .claim strong { color: var(--ink); }
 .tool-link { display: inline-flex; align-items: baseline; gap: 7px; text-decoration: none; }
 .tool-link::after { content: "↗"; color: var(--warm); font-size: 12px; }
-.tool-link:hover { color: var(--accent); }
+.tool-link:hover { color: var(--signal); }
 .definition { margin-bottom: 9px; color: var(--ink) !important; font-weight: 550; }
 .use { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px !important; }
 
-.motif { display: flex; align-items: center; gap: 8px; color: var(--warm); }
+.motif { display: flex; align-items: center; gap: 8px; color: var(--signal); }
 .motif::before, .motif::after { content: ""; width: 42px; height: 1px; background: currentColor; }
 .motif span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
@@ -150,10 +150,10 @@ em { color: var(--warm); font-style: italic; }
 }
 .control-group { display: flex; align-items: center; gap: 10px; }
 .controls button { border: 0; background: transparent; cursor: pointer; padding: 4px 8px; font-weight: 650; }
-.controls button:hover { color: var(--accent); }
+.controls button:hover { color: var(--signal); }
 .controls button:disabled { cursor: not-allowed; opacity: .35; }
 .back-link { padding-right: 14px; border-right: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 650; text-decoration: none; }
-.back-link:hover { color: var(--accent); }
+.back-link:hover { color: var(--signal); }
 .counter { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .progress { flex: 1; max-width: 220px; height: 2px; background: var(--line); }
 .progress span { display: block; width: 0; height: 100%; background: var(--warm); transition: width 160ms ease; }

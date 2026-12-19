@@ -1,6 +1,6 @@
 # kevinmamaqi.com
 
-The personal site of Kevin Mamaqi Kapllani — a small, statically rendered site for selected work, notes, a printable CV, and LinkedIn contact.
+The personal site of Kevin Mamaqi Kapllani, with selected projects, writing, experience and a printable CV.
 
 Built with **Bun + React 19 + SSG**. Pages are rendered to HTML at build time and served as static files; a small shared script stores each visitor's light/dark theme preference.
 
@@ -24,6 +24,12 @@ bun run build        # writes dist/index.html and copies public/
 ```
 
 The `dist/` folder is fully static and can be served from any host or CDN — Vercel, Netlify, Cloudflare Pages, S3 + CloudFront, Fly Static, GitHub Pages, a coffee shop's hard drive.
+
+## Homepage sculpture
+
+The six-petal form uses the differential-growth solver from the flower lampshades project. The homepage serves a static first view and a compact mesh from `public/bloom/`. Drag to rotate, use the arrow keys to rotate and tilt, or press Home to reset. The drawing stays still between interactions.
+
+The generated assets are checked in. After changing the growth parameters in `scripts/grow-bloom.js` or the projection in `public/bloom/contours.js`, run `bun scripts/grow-bloom.js` with ImageMagick installed, then `bun run build`. This study is independent of the printable shade specifications.
 
 ## Cloudflare Pages
 
@@ -96,4 +102,4 @@ Older implementations are archived on GitHub: `gatsby-kevinmamaqi`, `web`, `web_
 
 ## Design
 
-Warm-paper palette, EB Garamond for display, Inter for sans. The production version is intentionally simpler than the earlier editorial draft: no monogram, no ventures section, and no decorative sketch layer. The "worked with" section is text-only in a compact monochrome wordmark-style grid.
+Warm paper, EB Garamond for display, Inter for body text and a vermilion flower mark. The homepage pairs a short introduction with an interactive sculpture, followed by selected work, a biography and experience, working method, writing and contact.
