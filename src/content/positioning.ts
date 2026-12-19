@@ -27,7 +27,16 @@ export const NAV = [
 // The homepage hero, the meta description and the social card share this line.
 export const HEADLINE = "I lead engineering teams that ship with agents, and I build the checks that keep them reliable.";
 export const DESCRIPTION = `Hi, I’m Kevin. ${HEADLINE} Engineering manager at Eachlabs, where my team builds the APIs, the MCP server and the interface for agents and humans alike.`;
-export const TITLE = "Kevin Mamaqi Kapllani — Hands-on Engineering Manager · Barcelona";
+export const TITLE = "Kevin Mamaqi Kapllani — Engineering Manager · Barcelona";
+
+// How Kevin leads. Each line restates a claim already made in the CV, the
+// experience details or the Fede notes; add nothing here that they do not back.
+export const LEADERSHIP = [
+  "Grow engineers through structured 1:1s, clear expectations and code review as teaching.",
+  "Put the rules that matter into specs and checks, not advice.",
+  "Set the bar for maintainability through code review, simpler systems and practical architecture decisions.",
+  "Build the tools that raise the team's capacity. The harness our coding agents work in raised delivery throughput and deployment frequency.",
+];
 export const REVIEW_NOTES = [
   "paper links for the 2026 research manuscripts",
   "Local copies of the two LinkedIn articles require source Markdown; retain their existing links until supplied.",
@@ -64,7 +73,7 @@ export const PROJECTS = [
     summary: "I lead a team of five engineers that ships with coding agents, and I own the systems that run millions of AI jobs a month.",
     points: [
       "My team builds the APIs, the MCP server and the interface that people and agents use at Eachlabs",
-      "Lead a team of five engineers: set the engineering standards and mentor the team while staying hands-on in the code",
+      "Lead a team of five engineers: set the engineering standards, mentor the team and still write code",
       "Built the harness our coding agents work in: specs, reusable validation contracts and independent verification before human review; team delivery throughput and deployment frequency went up",
       "Moved provider integrations from hand-written code to spec-driven definitions, cutting integration time from hours to minutes",
       "Execution & Routing Engines, handling dozens of millions of executions/month, with peaks of thousands per minute, across 800+ models and dozens of providers",
