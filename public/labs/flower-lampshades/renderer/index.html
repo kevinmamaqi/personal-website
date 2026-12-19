@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Flower lampshade renderer · Kevin Mamaqi</title>
-    <meta name="description" content="Grow, validate and export five printable elastic-shell lampshades in the browser." />
+    <meta name="description" content="Explore five grown lampshades and check their mesh before exporting an STL." />
     <link rel="canonical" href="https://kevinmamaqi.com/labs/flower-lampshades/renderer/" />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="styles.css?v=20260825-3" />
+    <link rel="stylesheet" href="styles.css?v=20261219" />
     <script type="importmap">
       {
         "imports": {
@@ -29,12 +29,22 @@
     <aside id="panel">
       <header>
         <h1>Flower lampshade renderer</h1>
-        <p class="sub">Grow, validate and export five printable elastic shells.</p>
+        <p class="sub">Drag to orbit. Pinch or scroll to zoom.</p>
       </header>
 
       <section>
         <div id="catalogue" class="chips"></div>
-        <p id="note" class="note"></p>
+        <a id="blocked" href="#report" hidden>Export blocked. See the print check ↓</a>
+        <details>
+          <summary>How this shade grows</summary>
+          <p id="note" class="note"></p>
+        </details>
+      </section>
+
+      <section class="row">
+        <label class="toggle"><input type="checkbox" id="lit" checked /> Lamp on</label>
+        <label class="toggle"><input type="checkbox" id="hardware" checked /> Hardware</label>
+        <button id="top-view" class="chip" type="button" aria-pressed="false" title="Toggle top view">Top</button>
       </section>
 
       <section>
@@ -46,27 +56,22 @@
         </details>
       </section>
 
-      <section class="row">
-        <label class="toggle"><input type="checkbox" id="lit" checked /> Lamp on</label>
-        <label class="toggle"><input type="checkbox" id="hardware" checked /> Hardware</label>
-        <button id="top-view" class="chip" type="button" aria-pressed="false" title="Toggle top view">Top</button>
-      </section>
-
       <section>
         <h2>Print check</h2>
-        <pre id="report">measuring...</pre>
+        <pre id="report" tabindex="-1" aria-live="polite">measuring...</pre>
       </section>
 
       <section class="actions">
-        <button id="download-shade">Download shade STL</button>
+        <button id="download-shade" disabled>Download shade STL</button>
         <button id="download-hardware" class="secondary">Download hardware STLs</button>
-        <a class="button-link secondary" href="../downloads/flower-lampshades-print-pack.zip" download>Download validated print pack</a>
+        <p class="note">The original pack includes Camellia and Lily. Both have intersecting walls. Hold those two prints.</p>
+        <a class="button-link secondary" href="../downloads/flower-lampshades-print-pack.zip" download>Download original print pack</a>
         <button id="reset" class="secondary">Reset</button>
       </section>
 
       <footer>
         <p>
-          Millimetres, Z up, as printed. Two-wall shell with variable-width walls, not vase mode.
+          Millimetres, Z up. Two variable-width walls. Nothing has been physically printed yet.
           Defaults load from prepared meshes; move a slider to watch the elastic sheet grow live.
           STL export is enabled only after the mesh passes the print checks. Print the coupon first.
           <a href="/notes/flower-lampshades/">Read the engineering note</a>.
