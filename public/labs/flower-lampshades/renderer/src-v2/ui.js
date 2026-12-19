@@ -80,6 +80,7 @@ export function buildControls(root, more, state, onChange) {
 
     const input = document.createElement('input');
     input.type = 'range';
+    input.setAttribute('aria-label', control.label);
     input.min = control.min;
     input.max = control.max;
     input.step = control.step;
@@ -142,16 +143,21 @@ export function renderReport(root, analysis, manifold) {
   const rows = [
     ['size', `Ø${analysis.diameter.toFixed(0)} × ${analysis.height.toFixed(0)} mm`],
     ['wall', `${wall}, ${analysis.print.layerHeight} mm layers`],
-    ['overhang', `<span class="${steepClass}">${(analysis.steepFraction * 100).toFixed(1)}%</span> past ${analysis.overhangLimitDeg.toFixed(0)}° (budget ${(analysis.print.steepAreaFraction * 100).toFixed(0)}%)`],
+    ['overhang', `<span class="${steepClass}">${(analysis.steepFraction * 100).toFixed(2)}%</span> past ${analysis.overhangLimitDeg.toFixed(1)}° (budget ${(analysis.print.steepAreaFraction * 100).toFixed(0)}%)`],
+    ['peak', `${analysis.maxOverhangDeg.toFixed(1)}° from vertical`],
+    ['strain', `${(analysis.strain * 100).toFixed(2)}% during projection`],
+    ['fold', analysis.minWallGap == null || !Number.isFinite(analysis.minWallGap)
+      ? `none within ${analysis.foldGuard} mm` : `${analysis.minWallGap.toFixed(2)} mm, limit ${analysis.foldThreshold.toFixed(2)} mm`],
     ['print', `${analysis.grams.toFixed(0)} g, ~${hours}h ${mins}m`],
-    ['mesh', manifold.watertight ? '<span class="ok">watertight</span>' : '<span class="bad">NOT WATERTIGHT</span>'],
+    ['mesh', manifold.watertight ? 'closed edges' : '<span class="bad">open or misoriented edges</span>'],
   ];
 
-  let html = rows.map(([k, v]) => `${k.padEnd(9)}${v}`).join('\n');
-  html += analysis.issues.length
-    ? '\n\n' + analysis.issues.map((i) => `<span class="bad">! ${i}</span>`).join('\n\n')
-    : '\n\n<span class="ok">No issues. Ready to slice.</span>';
-  root.innerHTML = html;
+  root.innerHTML = rows.map(([k, v]) => `${k.padEnd(9)}${v}`).join('\n');
+  const status = document.createElement('span');
+  const ok = analysis.printable && manifold.watertight && !analysis.issues.length;
+  status.className = ok ? 'ok' : 'bad';
+  status.textContent = ok ? 'Checks passed.' : 'Export blocked.';
+  root.append('\n\n', status, ' ', ok ? 'Inspect steep areas in the slicer.' : analysis.issues.join('\n\n'));
 }
 
 export function download(buffer, filename) {

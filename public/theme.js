@@ -59,12 +59,18 @@
         control.querySelector(".sr-only")?.replaceChildren(open ? "Close navigation menu" : "Open navigation menu");
       };
 
-      control.addEventListener("click", () => setMenuOpen(header.dataset.menuOpen !== "true"));
+      control.addEventListener("click", () => {
+        const opening = header.dataset.menuOpen !== "true";
+        setMenuOpen(opening);
+        if (opening) navigation.querySelector("a")?.focus({ preventScroll: true });
+      });
       navigation.addEventListener("click", (event) => {
         if (event.target instanceof Element && event.target.closest("a")) setMenuOpen(false);
       });
       document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") setMenuOpen(false);
+        if (event.key !== "Escape" || header.dataset.menuOpen !== "true") return;
+        setMenuOpen(false);
+        control.focus({ preventScroll: true });
       });
     });
   };
@@ -76,9 +82,29 @@
       });
     });
 
+    const targetOf = (hash) => {
+      try {
+        return hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    // A link such as #eachlabs points at a collapsed role: show its details.
+    const openOwn = (target) => {
+      if (!target?.matches(".work-item")) return;
+      target.querySelector("[data-disclosure-toggle]")?.setAttribute("aria-expanded", "true");
+    };
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+      if (link) openOwn(targetOf(link.getAttribute("href")));
+    });
+    window.addEventListener("hashchange", () => openOwn(targetOf(window.location.hash)));
+
     // A link such as /#skills can point inside a collapsed panel: open it
     // without the animation so the browser can scroll to the target.
-    const target = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
+    const target = targetOf(window.location.hash);
+    openOwn(target);
     const panel = target?.closest(".disclosure-panel");
     const control = panel ? document.querySelector(`[aria-controls="${panel.id}"]`) : null;
     if (!target || !panel || !control) return;
@@ -89,17 +115,14 @@
     target.scrollIntoView();
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      attachControls();
-      attachMenus();
-      attachDisclosures();
-    }, { once: true });
-  } else {
+  const init = () => {
     attachControls();
     attachMenus();
     attachDisclosures();
-  }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
 
   media?.addEventListener?.("change", () => {
     if (!savedTheme()) updateControls();
