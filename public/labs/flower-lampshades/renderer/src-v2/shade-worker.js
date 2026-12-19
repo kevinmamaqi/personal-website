@@ -2,13 +2,28 @@
 // directly: preview/ has no bundle and the worker runs the same plain ES modules
 // as the build pipeline.
 
-import { analyseShell } from '../../gen-v2/lib/checks.js';
+import { analyseShell, canExportShade, PRINT_DEFAULTS } from '../../gen-v2/lib/checks.js';
+import { auditSolid } from '../../gen-v2/lib/solid.js';
 import { buildShade } from '../../gen-v2/lib/shade.js';
-import { previewWall } from '../../gen-v2/lib/preview-cache.js';
+import { decodePreviewCache, previewWall } from '../../gen-v2/lib/preview-cache.js';
 import { meshToStl } from '../../gen-v2/lib/stl.js';
 
-function build({ id, spec, print }) {
+function build({ id, spec, print, prepared }) {
   try {
+    if (prepared) {
+      // The published snapshots store the original process checks. Audit
+      // their actual solids too, without regrowing or rewriting the pack.
+      const { mesh, wall, analysis, manifold } = decodePreviewCache(prepared);
+      analysis.solidIssue = auditSolid(mesh);
+      if (analysis.solidIssue) analysis.issues.push(analysis.solidIssue);
+      if (wall.thickness.length !== mesh.positions.length / 3 ||
+          !wall.thickness.every((t) => Number.isFinite(t) && t >= 2 * PRINT_DEFAULTS.minLineWidth)) {
+        analysis.issues.push('Prepared wall fails the two-line minimum.');
+      }
+      analysis.printable = canExportShade({ analysis, manifold });
+      self.postMessage({ type: 'built', mesh, wall, analysis, manifold }, [prepared]);
+      return;
+    }
     const built = buildShade(spec, {
       onProgress: ({ phase, stage, stages, positions, faces, vertexCount }) => {
         const mesh = {
@@ -26,13 +41,14 @@ function build({ id, spec, print }) {
     // Write the download from the generator's original Number positions before
     // toTypedArrays quantises them to Float32 for WebGL transfer. This keeps a
     // preview download byte-identical to the build pipeline's STL.
-    const stl = meshToStl(built.mesh, spec.name);
+    const stl = canExportShade({ analysis, manifold: built.manifold })
+      ? meshToStl(built.mesh, spec.name) : null;
     const mesh = built.mesh.toTypedArrays();
     const wall = previewWall(built);
 
     self.postMessage(
       { type: 'built', id, spec, mesh, wall, stl, analysis, manifold: built.manifold },
-      [mesh.positions.buffer, mesh.indices.buffer, wall.thickness.buffer, stl]
+      [mesh.positions.buffer, mesh.indices.buffer, wall.thickness.buffer, ...(stl ? [stl] : [])]
     );
   } catch (error) {
     self.postMessage({
