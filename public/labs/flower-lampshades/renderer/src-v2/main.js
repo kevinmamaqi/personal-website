@@ -1,7 +1,5 @@
-// The preview. It imports the same generator the build pipeline uses, so what
-// you see here is the mesh that gets written to the STL - not an approximation
-// of it. Every shade in the catalogue is a grown surface, so this is a viewer
-// for grown surfaces: one code path, one material, full density always.
+// The preview and the export use the same generator. Published presets
+// load their prepared meshes and run the current solid audit in a worker.
 //
 // Full density always, because a grown surface has no draft mode. Its density
 // is the resolution of the sheet being simulated, so coarsening it does not
@@ -12,9 +10,9 @@
 
 import { resolveShade } from '../../gen-v2/lib/shade.js';
 import { HARDWARE_PARTS, buildBase, buildCollar, buildStem } from '../../gen-v2/lib/parts/hardware.js';
-import { decodePreviewCache, previewCacheId } from '../../gen-v2/lib/preview-cache.js';
+import { previewCacheId } from '../../gen-v2/lib/preview-cache.js';
 import { KNUCKLE } from '../../gen-v2/lib/thread.js';
-import { meshToStl } from '../../gen-v2/lib/stl.js';
+import { canExportShade } from '../../gen-v2/lib/checks.js';
 import { SHADES, BY_KEY } from '../../gen-v2/specs/index.js';
 
 import { createViewer, hardwareMaterial, shadeMaterial, toGeometry } from './viewer.js';
@@ -26,7 +24,13 @@ const still = query.has('still');
 // `bare` drops the panel: the stage alone, for gallery shots (`make shots`).
 if (query.has('bare')) document.body.classList.add('bare');
 const viewer = createViewer(document.getElementById('stage'), { still });
-const materials = { shade: shadeMaterial(), hardware: hardwareMaterial() };
+const materials = {
+  shade: shadeMaterial(),
+  hardware: hardwareMaterial(),
+  sheet: new THREE.MeshStandardMaterial({ color: 0xede7dc, roughness: 0.8, side: THREE.DoubleSide }),
+};
+const shadeDownload = document.getElementById('download-shade');
+const blocked = document.getElementById('blocked');
 const topView = document.getElementById('top-view');
 const loading = document.getElementById('loading');
 const runtime = JSON.parse(document.getElementById('runtime-config').textContent);
@@ -61,54 +65,57 @@ function scaledSpec(spec, scale) {
   return { ...spec, silhouette: spec.silhouette.map(([v, r]) => [v, r * scale]) };
 }
 
+// The assembly is frozen and expensive to triangulate. Share the visible
+// parts across presets and keep the flange offset tied to the active spec.
+let hardware;
+function makeHardware() {
+  const engage = KNUCKLE.pitch * KNUCKLE.turns;
+  const base = buildBase();
+  const stem = buildStem();
+  const collar = buildCollar();
+  const stemZ = base.height - engage;
+  const collarZ = stemZ + stem.length - engage;
+  const group = new THREE.Group();
+  function add(part, z) {
+    const object = new THREE.Mesh(toGeometry(part.mesh), materials.hardware);
+    object.position.z = z;
+    object.castShadow = true;
+    group.add(object);
+    return object;
+  }
+  add(base, 0);
+  add(stem, stemZ);
+  add(collar, collarZ);
+  const ring = add(HARDWARE_PARTS.ring(), 0);
+  return { group, ring, seatZ: collarZ + collar.seatZ };
+}
+
 function renderBuild(built) {
   viewer.clearParts();
+  materials.shade.userData.layer.value = built.analysis.print.layerHeight;
   const shadeObject = new THREE.Mesh(toGeometry(built.mesh, built.wall), materials.shade);
   shadeObject.castShadow = true;
   viewer.parts.add(shadeObject);
-
-  let shadeZ = 0;
   if (state.hardware) {
-    // Work the stack out from the parts themselves rather than hardcoding it, so
-    // changing a thread or a stem length moves everything correctly.
-    const engage = KNUCKLE.pitch * KNUCKLE.turns;
-    const base = buildBase();
-    const stem = buildStem();
-    const collar = buildCollar();
-
-    const stemZ = base.height - engage;
-    const collarZ = stemZ + stem.length - engage;
-    shadeZ = collarZ + collar.seatZ;
-
-    for (const [part, z] of [[base, 0], [stem, stemZ], [collar, collarZ]]) {
-      const object = new THREE.Mesh(toGeometry(part.mesh), materials.hardware);
-      object.position.z = z;
-      object.castShadow = true;
-      viewer.parts.add(object);
-    }
-    // The ring clamps down on top of the shade flange.
-    const ring = new THREE.Mesh(toGeometry(HARDWARE_PARTS.ring().mesh), materials.hardware);
-    ring.position.z = shadeZ + resolveShade(built.spec).flangeThickness;
-    viewer.parts.add(ring);
+    hardware ??= makeHardware();
+    hardware.ring.position.z = hardware.seatZ + resolveShade(built.spec).flangeThickness;
+    viewer.parts.add(hardware.group);
+    shadeObject.position.z = hardware.seatZ;
   }
-
-  shadeObject.position.z = shadeZ;
-  viewer.syncShadows([shadeObject]);
-  viewer.frame(shadeZ);
+  viewer.frame(shadeObject, shadeObject.position.z);
   document.title = `${built.name} - Flower lampshades`;
 }
 
 function renderGrowth(data) {
   viewer.clearParts();
-  const sheet = new THREE.Mesh(toGeometry(data.mesh), materials.shade);
+  const sheet = new THREE.Mesh(toGeometry(data.mesh), materials.sheet);
   viewer.parts.add(sheet);
-  viewer.syncShadows([]);
-  viewer.frame(0);
+  viewer.frame(sheet);
 }
 
 // Growing a sheet takes seconds, so it happens in a module worker while the UI
 // remains live. A slider drag still fires on every pixel: debounce until the
-// hand stops, invalidate the result immediately, and terminate obsolete work so
+// hand stops, invalidate the result immediately, and ignore obsolete work so
 // only the newest spec can update the scene or report.
 let pendingRebuild = null;
 let activeWorker = null;
@@ -154,14 +161,12 @@ function showLoading(title, detail, live = false) {
 function showGrowing({ prepared = false } = {}) {
   const report = prepared ? 'loading prepared mesh...' : 'growing the sheet live...';
   document.getElementById('report').innerHTML = `<span class="warn">${report}</span>`;
-  document.getElementById('download-shade').disabled = true;
+  shadeDownload.disabled = true;
+  blocked.hidden = true;
+  currentBuild = null;
   isGrowing = !prepared;
   if (prepared) {
-    loading.hidden = true;
-    loading.classList.remove('live');
-    if (!currentBuild) {
-      showLoading(`Loading ${state.preset.name}`, 'Prepared and validated — no browser growth needed');
-    }
+    showLoading(`Checking ${state.preset.name}`, 'Inspecting the prepared wall for intersections', true);
   } else {
     viewer.setBulb(false);
     showLoading(`Growing ${state.preset.name} · 0%`, 'Live solver preview — validation follows', true);
@@ -193,6 +198,8 @@ function showGrowthError(message) {
   error.textContent = `growth failed: ${message}`;
   document.getElementById('report').replaceChildren(error);
   isGrowing = false;
+  shadeDownload.disabled = true;
+  blocked.hidden = false;
   loading.hidden = true;
   settleInitialBuild();
 }
@@ -201,7 +208,8 @@ function showBuild(built) {
   currentBuild = { ...built, name: BY_KEY[built.spec.name]?.name ?? built.spec.name };
   isGrowing = false;
   renderReport(document.getElementById('report'), built.analysis, built.manifold);
-  document.getElementById('download-shade').disabled = false;
+  shadeDownload.disabled = !canExportShade(built) || !(built.stl || built.stlUrl);
+  blocked.hidden = !shadeDownload.disabled;
   renderBuild(currentBuild);
   viewer.setBulb(state.lit);
   loading.hidden = true;
@@ -214,24 +222,40 @@ function preparedFilename(request) {
   return `${request.spec.name}-${previewCacheId(request.spec, request.print)}.bin`;
 }
 
-function fetchPrepared(request) {
+function preparedBytes(request) {
   const file = preparedFilename(request);
   let pending = preparedFetches.get(file);
   if (!pending) {
     pending = fetch(new URL(file, preparedBase)).then(async (response) => {
       if (!response.ok) throw new Error(`prepared mesh returned ${response.status}`);
-      return decodePreviewCache(await response.arrayBuffer());
+      return response.arrayBuffer();
     }).catch((error) => {
       preparedFetches.delete(file);
       throw error;
     });
     preparedFetches.set(file, pending);
   }
-  return pending.then((built) => ({
-    ...built,
-    spec: request.spec,
-    stlUrl: new URL(`${request.spec.name}.stl`, stlBase).href,
-  }));
+  return pending;
+}
+
+async function fetchPrepared(request) {
+  const prepared = await preparedBytes(request);
+  if (request.id !== latestBuildId) throw new Error('Superseded preview');
+  const worker = new Worker(new URL('./shade-worker.js', import.meta.url), { type: 'module' });
+  try {
+    const built = await new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }) => data.type === 'built' ? resolve(data) : reject(new Error(data.message));
+      worker.onerror = reject;
+      worker.postMessage({ prepared });
+    });
+    return {
+      ...built,
+      spec: request.spec,
+      stlUrl: canExportShade(built) ? new URL(`${request.spec.name}.stl`, stlBase).href : null,
+    };
+  } finally {
+    worker.terminate();
+  }
 }
 
 let preparedPrefetchStarted = false;
@@ -243,7 +267,7 @@ function prefetchPreparedDefaults() {
       const spec = { ...structuredClone(preset.shade), name: preset.key };
       if (cachedBuild(spec)) continue;
       const request = { spec, print: structuredClone(preset.print) };
-      fetchPrepared(request).then(cacheBuild).catch(() => {});
+      preparedBytes(request).catch(() => {});
     }
   }, 0);
 }
@@ -457,16 +481,16 @@ topView.addEventListener('click', () => {
 });
 document.getElementById('reset').addEventListener('click', () => selectPreset(state.preset));
 
-document.getElementById('download-shade').addEventListener('click', () => {
-  if (!currentBuild) return;
+shadeDownload.addEventListener('click', () => {
+  if (!currentBuild || isGrowing || !canExportShade(currentBuild)) return;
   const filename = `${currentBuild.spec.name}.stl`;
   if (currentBuild.stl) download(currentBuild.stl, filename);
   else if (currentBuild.stlUrl) downloadUrl(currentBuild.stlUrl, filename);
 });
 
 document.getElementById('download-hardware').addEventListener('click', () => {
-  for (const [name, build] of Object.entries(HARDWARE_PARTS)) {
-    download(meshToStl(build().mesh, name), `${name}.stl`);
+  for (const name of Object.keys(HARDWARE_PARTS)) {
+    downloadUrl(new URL(`${name}.stl`, stlBase).href, `${name}.stl`);
   }
 });
 

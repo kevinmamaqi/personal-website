@@ -198,6 +198,8 @@ details > div { margin-top: 8px; }
 #report .ok { color: var(--good); }
 #report .warn { color: var(--warn); }
 #report .bad { color: var(--bad); }
+#blocked { color: var(--warn); font-size: 13px; }
+#blocked:not([hidden]) { display: block; margin-top: 12px; }
 
 .actions { display: flex; flex-direction: column; gap: 8px; }
 
@@ -212,6 +214,7 @@ button {
   cursor: pointer;
 }
 
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.secondary { background: transparent; border-color: var(--line); color: var(--dim); }
 button.secondary:hover { color: var(--ink); border-color: #3d3d46; }
 
@@ -234,8 +237,9 @@ footer code { color: var(--ink); }
 footer a { color: var(--ink); }
 
 @media (max-width: 760px) {
-  html, body { height: auto; min-height: 100%; overflow: auto; }
-  body { display: flex; flex-direction: column; }
-  #stage { min-height: 56svh; }
-  #panel { border-top: 1px solid var(--line); border-left: 0; overflow: visible; }
+  body { height: 100dvh; grid-template-columns: 1fr; grid-template-rows: 52% minmax(0, 1fr); }
+  body.bare { grid-template-rows: 1fr; }
+  #panel { border-top: 1px solid var(--line); border-left: 0; padding: 16px; }
+  #panel section { margin-top: 12px; padding-top: 12px; }
+  .chip { padding: 7px 10px; }
 }

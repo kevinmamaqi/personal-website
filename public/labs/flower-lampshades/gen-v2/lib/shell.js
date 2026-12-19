@@ -10,7 +10,8 @@
 // store the surplus. Growing a 2-manifold is the difference, and it is what
 // Nervous System's Floraform does.
 //
-// The physics is Discrete Shells (Grinspun, Hirani, Desbrun, Schroeder, 2003):
+// Position-based approximation inspired by Discrete Shells. The projections
+// use unit free masses and per-sweep stiffness, without area weighting.
 //
 //   stretch   every edge is a spring on its rest length
 //   bend      every interior edge is a hinge, with energy in the angle between
@@ -217,6 +218,10 @@ export function growShell(seed, options = {}, onProgress = null) {
   let pinned = [...seed.pinned];
   let count = growth.length;
 
+  if (count > o.maxVertices) throw new RangeError('Seed exceeds the vertex budget.');
+  if (!Number.isInteger(o.collideEvery) || o.collideEvery < 1) {
+    throw new RangeError('Collision interval must be a positive integer.');
+  }
   let edges = buildEdges(faces);
   const restLength = new Map();
   const restAngle = new Map();
@@ -304,6 +309,10 @@ export function growShell(seed, options = {}, onProgress = null) {
         if (phi !== null) restAngle.set(id, phi);
       }
       e.bend = bendStiffness(e);
+      // The maps carry history across remeshing. All sweeps in a stage
+      // read the same two numbers, so keep them on the live edge too.
+      e.length = restLength.get(id);
+      e.angle = restAngle.get(id);
     }
     bonded.clear();
     for (const e of edges) {
@@ -334,16 +343,16 @@ export function growShell(seed, options = {}, onProgress = null) {
   // stiffness tried, from stretch 0.02 to bend 40. Saturated like that, each
   // vertex just moves the maximum distance in whatever direction it is pushed,
   // so the sheet crumples at the finest wavelength the mesh allows - foil
-  // texture, not a ruffle. Projection is unconditionally stable for any
-  // stiffness in [0, 1] and has no timestep to get wrong.
+  // texture, not a ruffle. Projection avoids that explicit spring timestep.
+  // Damping, constraint order and sweep count still affect convergence.
   //
   let velocity = new Float64Array(positions.length);
+  let previous = new Float64Array(positions.length);
 
   // Collision candidates, found on a hash grid and reused for a few sweeps. The
-  // sheet moves a small fraction of a cell per sweep, so rebuilding the grid
-  // every sweep costs most of the runtime and buys nothing; the cell is a whole
-  // repulsion radius wide and the search covers the 27 neighbouring cells, so a
-  // pair a few sweeps stale is still found well before the two bits touch.
+  // 27-cell search covers the current repulsion radius at rebuild time.
+  // Fast motion can introduce new pairs before the next rebuild. Vertex
+  // repulsion alone also cannot rule out edge or face crossings.
   let collisionPairs = [];
   const findCollisions = () => {
     collisionPairs.length = 0;
@@ -434,7 +443,7 @@ export function growShell(seed, options = {}, onProgress = null) {
   const bend = () => {
     for (const e of edges) {
       if (e.wings.length !== 2) continue;
-      const rest = restAngle.get(key(e.a, e.b));
+      const rest = e.angle;
       if (rest === undefined) continue;
       const i1 = e.a, i2 = e.b, i3 = e.wings[0], i4 = e.wings[1];
       const w1 = pinned[i1] ? 0 : 1;
@@ -502,7 +511,7 @@ export function growShell(seed, options = {}, onProgress = null) {
     let worst = 0;
     strainSum = 0;
     for (const e of edges) {
-      const rest = restLength.get(key(e.a, e.b));
+      const rest = e.length;
       const err = pair(e.a, e.b, rest, o.stretch);
       strainSum += err / rest;
       if (err > worst) worst = err;
@@ -536,7 +545,7 @@ export function growShell(seed, options = {}, onProgress = null) {
    * long-wavelength one wins because it meets the least resistance.
    */
   const step = () => {
-    const previous = Float64Array.from(positions);
+    previous.set(positions);
     for (let i = 0; i < count; i++) {
       if (pinned[i]) continue;
       for (let k = 0; k < 3; k++) positions[i * 3 + k] += velocity[i * 3 + k];
@@ -569,7 +578,7 @@ export function growShell(seed, options = {}, onProgress = null) {
       // stitched to, and that stitch is exact only while the ring is still the
       // seed's own polygon, in the seed's own vertex order.
       if (pinned[e.a] && pinned[e.b]) continue;
-      if (restLength.get(key(e.a, e.b)) > o.splitAbove * targetEdge) longest.push(e);
+      if (e.length > o.splitAbove * targetEdge) longest.push(e);
     }
     if (!longest.length) return false;
 
@@ -634,6 +643,7 @@ export function growShell(seed, options = {}, onProgress = null) {
     const grown = new Float64Array(positions.length);
     grown.set(velocity);
     velocity = grown;
+    previous = new Float64Array(positions.length);
     faces = out;
     edges = buildEdges(faces);
     rememberRest();
@@ -718,7 +728,8 @@ export function growShell(seed, options = {}, onProgress = null) {
       const id = key(e.a, e.b);
       const factor = growthFactor(e);
       if (factor === 1) continue;
-      restLength.set(id, restLength.get(id) * factor);
+      e.length *= factor;
+      restLength.set(id, e.length);
       // Only the lengths. The rest angle is deliberately left alone: growth is
       // a change to the surface's metric, bending memory is angular, and the
       // two are independent. A patch that doubles in area still wants to be
@@ -737,7 +748,7 @@ export function growShell(seed, options = {}, onProgress = null) {
       for (const e of edges) {
         if (e.wings.length !== 2) continue;
         const id = key(e.a, e.b);
-        const rest = restAngle.get(id);
+        const rest = e.angle;
         if (rest === undefined) continue;
         const w = smoothstep((((growth[e.a] + growth[e.b]) / 2) - o.growthOnset) / (1 - o.growthOnset));
         if (w <= 0) continue;
@@ -746,7 +757,8 @@ export function growShell(seed, options = {}, onProgress = null) {
         // The span the hinge bends across, on the seed: corner to corner.
         const c = e.wings[0] * 3, d = e.wings[1] * 3;
         const span = Math.hypot(reference[c] - reference[d], reference[c + 1] - reference[d + 1], reference[c + 2] - reference[d + 2]);
-        restAngle.set(id, rest + (o.curl / o.stages) * w * c2 * span);
+        e.angle = rest + (o.curl / o.stages) * w * c2 * span;
+        restAngle.set(id, e.angle);
       }
     }
 
@@ -789,8 +801,8 @@ export function growShell(seed, options = {}, onProgress = null) {
       });
     }
   }
-  // Settle: let the momentum bleed off so the returned shape is an equilibrium
-  // and not a snapshot of something still moving. Without this the mesh carries
+  // Settle with a fixed number of sweeps, without momentum. This reduces
+  // transient motion but does not prove equilibrium. Without this the mesh carries
   // whatever wave was crossing it at the last stage, and that reads on the
   // print as overhang the design does not actually have.
   velocity.fill(0);
@@ -801,12 +813,23 @@ export function growShell(seed, options = {}, onProgress = null) {
 
   onProgress?.({ phase: 'settled', stage: o.stages, stages: o.stages, positions, faces, vertexCount: count });
 
+  // project() measures each edge just before correcting it. Later
+  // constraints can move either endpoint, so also audit the returned state.
+  let finalStrain = 0;
+  let peakStrain = 0;
+  for (const e of edges) {
+    const strain = Math.abs(edgeLength(e) - e.length) / e.length;
+    finalStrain += strain;
+    peakStrain = Math.max(peakStrain, strain);
+  }
   return {
     positions,
     faces,
     vertexCount: count,
     residual,
     strain: strainSum / edges.length,
+    finalStrain: finalStrain / edges.length,
+    peakStrain,
     growth,
     pinned,
     reference,
@@ -886,9 +909,10 @@ function boundaryEdges(faces) {
  * no pair. Returning the pair lets the printability check compare the gap with
  * the wall thickness at the fold rather than with a global nominal thickness.
  *
- * @returns {{ gap: number, pair: [number, number] | null }}
+ * With halfAt, also track the smallest clearance above the local threshold.
+ * The closest pair need not be the most at risk if a thicker rib is nearby.
  */
-export function minSheetGap(positions, faces, count, { guard = 6, foldRatio = 8 } = {}) {
+export function minSheetGap(positions, faces, count, { guard = 6, foldRatio = 8, halfAt = null } = {}) {
   const neighbours = Array.from({ length: count }, () => []);
   const linked = new Set();
   const link = (a, b) => {
@@ -925,8 +949,11 @@ export function minSheetGap(positions, faces, count, { guard = 6, foldRatio = 8 
     bucket.push(i);
   }
 
-  const candidates = new Map();
+  let best = Infinity;
+  let pair = null;
+  let critical = null;
   for (let i = 0; i < count; i++) {
+    const list = [];
     const cx = Math.floor(positions[i * 3] / cell);
     const cy = Math.floor(positions[i * 3 + 1] / cell);
     const cz = Math.floor(positions[i * 3 + 2] / cell);
@@ -941,33 +968,35 @@ export function minSheetGap(positions, faces, count, { guard = 6, foldRatio = 8 
               positions[j * 3 + 2] - positions[i * 3 + 2]
             );
             if (d >= guard) continue;
-            if (!candidates.has(i)) candidates.set(i, []);
-            candidates.get(i).push([j, d]);
+            if (d > 0 && foldRatio > 1 && linked.has(key(i, j))) continue;
+            const threshold = halfAt ? 1.5 * (halfAt[i] + halfAt[j]) : 0;
+            if (d >= best && (!halfAt || d - threshold >= critical?.margin)) continue;
+            list.push([j, d, threshold]);
           }
         }
       }
     }
-  }
-
-  let best = Infinity;
-  let pair = null;
-  for (const [i, list] of candidates) {
+    if (!list.length) continue;
     let horizon = 0;
     for (const [, d] of list) if (d * foldRatio > horizon) horizon = d * foldRatio;
-    const reach = walkFrom(neighbours, i, horizon);
-    for (const [j, d] of list) {
-      if (d >= best) continue;
+    const reach = walkFrom(neighbours, i, horizon, new Set(list.map(([j]) => j)));
+    for (const [j, d, threshold] of list) {
       const along = reach.get(j);
       if (along !== undefined && along < d * foldRatio) continue; // same sheet
-      best = d;
-      pair = [i, j];
+      if (d < best) {
+        best = d;
+        pair = [i, j];
+      }
+      if (halfAt && (!critical || d - threshold < critical.margin)) {
+        critical = { gap: d, threshold, margin: d - threshold, pair: [i, j] };
+      }
     }
   }
-  return { gap: best, pair };
+  return halfAt ? { gap: best, pair, critical } : { gap: best, pair };
 }
 
-/** Dijkstra from one vertex, stopping at `horizon` of accumulated edge length. */
-function walkFrom(neighbours, start, horizon) {
+/** Stop Dijkstra once every candidate distance is final or the horizon is exhausted. */
+function walkFrom(neighbours, start, horizon, targets) {
   const dist = new Map([[start, 0]]);
   // A linear-scan frontier rather than a heap: the horizon keeps this to a few
   // dozen vertices, where the constant factor beats the data structure.
@@ -977,6 +1006,7 @@ function walkFrom(neighbours, start, horizon) {
     for (let k = 1; k < frontier.length; k++) if (frontier[k][1] < frontier[pick][1]) pick = k;
     const [v, d] = frontier.splice(pick, 1)[0];
     if (d > (dist.get(v) ?? Infinity)) continue;
+    if (targets.delete(v) && !targets.size) break;
     for (const [w, len] of neighbours[v]) {
       const next = d + len;
       if (next > horizon || next >= (dist.get(w) ?? Infinity)) continue;

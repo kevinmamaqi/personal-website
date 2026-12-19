@@ -26,9 +26,9 @@ const EXPERIENCE: Entry[] = [
     focus: "AI infrastructure",
     stack: "TypeScript · Go · AWS · workflow orchestration · AI agents",
     bullets: [
-      "Lead the engineering team while remaining close to architecture and implementation: structured 1:1s, feedback loops, priorities, and clear expectations.",
+      "Lead a team of five engineers while remaining close to architecture and implementation: structured 1:1s, feedback loops, priorities, and clear expectations.",
       "Architect and build critical workflows, executors, APIs, backend services, and AWS infrastructure for an AI product platform.",
-      "Drive technical clarity across teams and report engineering health, risks, and strategy directly to the CEO.",
+      "Drive technical clarity across teams and keep engineering health, risks, and priorities visible to company leadership.",
       "Set the bar for maintainability through code review, system simplification, reliability work, and practical architectural decisions.",
       "Build AI agents and internal tools with security gates, keeping agent-assisted work useful without weakening product or data boundaries.",
     ],
@@ -76,7 +76,7 @@ const EXPERIENCE: Entry[] = [
       "Led frontend development for healthcare applications used by hospitals and nursing staff to support clinical workflows and patient safety.",
       "Built React and TypeScript interfaces and contributed across the stack with GraphQL APIs, PostGraphile, PostgreSQL row-level security, and automated tests.",
       "Worked with product and medical teams to translate healthcare requirements into clear, reliable, production-ready software.",
-      "Kept the design system scalable across internal and external applications while coordinating priorities with the CEO and CTO.",
+      "Kept the design system scalable across internal and external applications while coordinating priorities with company leadership.",
     ],
   },
   {
@@ -221,7 +221,7 @@ function CvHeader() {
   return (
     <header className="cv-header">
       <h1>Kevin Mamaqi Kapllani</h1>
-      <p className="cv-title">Engineering Manager (Hands-On) · Barcelona, Spain · Updated October 2026</p>
+      <p className="cv-title">Engineering Manager (Hands-On) · Barcelona, Spain · Updated December 2026</p>
       <div className="cv-contact">
         <a href={LINKEDIN_URL}>LinkedIn</a>
         <span className="cv-contact-divider" aria-hidden>·</span>
