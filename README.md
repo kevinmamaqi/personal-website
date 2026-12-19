@@ -1,105 +1,89 @@
 # kevinmamaqi.com
 
-The personal site of Kevin Mamaqi Kapllani, with selected projects, writing, experience and a printable CV.
+Source for [kevinmamaqi.com](https://kevinmamaqi.com), the personal site of Kevin Mamaqi Kapllani: selected work, writing, experience and a printable CV.
 
-Built with **Bun + React 19 + SSG**. Pages are rendered to HTML at build time and served as static files; a small shared script stores each visitor's light/dark theme preference.
+The site is static. Bun and React 19 render the pages to HTML at build time. In the browser, small scripts handle the theme, the mobile menu and the homepage sculpture.
 
-## Requirements
+## Run it
 
-- [Bun](https://bun.com) `>= 1.3`
-
-## Develop
+Requires [Bun](https://bun.com) 1.3 or later.
 
 ```bash
 bun install
-bun run dev          # http://localhost:3000
+bun run dev      # http://localhost:3000, re-renders on every request
+bun run build    # writes dist/
 ```
 
-The dev server re-renders the page on every request, so editing `src/page.tsx` or `src/styles.css` only requires a browser refresh.
+`dist/` is plain static files and can be served from any host.
 
-## Build
+## Layout
+
+```
+├── src/
+│   ├── build.tsx          renders the homepage and /cv/ into dist/
+│   ├── dev.tsx            development server
+│   ├── page.tsx           homepage
+│   ├── cv.tsx             print-ready CV at /cv/
+│   ├── template.ts        HTML document shell
+│   ├── content/           role names, dates, positioning and the writing list
+│   ├── styles.css         homepage styles
+│   └── cv-styles.css      CV screen and print styles
+├── public/                copied to dist/ as is
+│   ├── styles/            base.css (tokens and page chrome) plus one stylesheet per page type
+│   ├── notes/             articles and slide decks, as static HTML
+│   ├── bloom/             mesh and poster for the homepage sculpture
+│   ├── labs/              the flower lampshade generator, renderer and STL files
+│   └── cv.pdf             committed export of /cv/
+├── functions/             Cloudflare Pages middleware that password-protects private lab pages
+└── scripts/               exports for the CV PDF, the social card and the sculpture mesh
+```
+
+## Design system
+
+Warm paper, EB Garamond for display, Inter for body text and a vermilion flower mark.
+
+`public/styles/base.css` owns the design tokens, the site header and the footer. Each page type adds its own stylesheet on top: `src/styles.css` for the homepage, `note.css` for articles, `deck.css` for slide decks and `lampshades.css` for the lampshade note. Tokens are defined in `base.css` and nowhere else.
+
+## Content
+
+Role names, dates and the homepage copy live in `src/content/positioning.ts`. Writing entries live in `src/content/writing.json`. Set `linkedin` on a locally hosted article to add an "Also on LinkedIn" link.
+
+## CV and social card
+
+`/cv/` is built alongside the homepage, and its print stylesheet is tuned for A4. `public/cv.pdf` and `public/social-card.png` are committed exports. To refresh them, build first, then run:
 
 ```bash
-bun run build        # writes dist/index.html and copies public/
+python scripts/render-cv.py --font-dir <fonts>            # needs WeasyPrint and PyMuPDF
+python scripts/render-social-card.py --font-dir <fonts>   # needs ImageMagick
 ```
 
-The `dist/` folder is fully static and can be served from any host or CDN — Vercel, Netlify, Cloudflare Pages, S3 + CloudFront, Fly Static, GitHub Pages, a coffee shop's hard drive.
+`<fonts>` is a folder with the Google Fonts files saved as `EBGaramond.ttf` and `Inter.ttf`. `render-cv.py` also accepts `--preview-dir` to write page images. On Homebrew macOS, WeasyPrint may need `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib`.
 
 ## Homepage sculpture
 
-The six-petal form uses the differential-growth solver from the flower lampshades project. The homepage serves a static first view and a compact mesh from `public/bloom/`. Drag to rotate, use the arrow keys to rotate and tilt, or press Home to reset. The drawing stays still between interactions.
+The six-petal form comes from the same differential-growth solver as the flower lampshades. The homepage serves a static first view and a compact mesh from `public/bloom/`. Drag to rotate it, use the arrow keys to rotate and tilt, or press Home to reset.
 
-The generated assets are checked in. After changing the growth parameters in `scripts/grow-bloom.js` or the projection in `public/bloom/contours.js`, run `bun scripts/grow-bloom.js` with ImageMagick installed, then `bun run build`. This study is independent of the printable shade specifications.
+The generated assets are committed. After changing the growth parameters in `scripts/grow-bloom.js` or the projection in `public/bloom/contours.js`, run `bun scripts/grow-bloom.js` (needs ImageMagick), then `bun run build`.
 
-## Cloudflare Pages
+## Flower lampshades
 
-The zero-cost production target is Cloudflare Pages Direct Upload.
-
-Cloudflare Pages project:
-
-```text
-kevinmamaqi
-```
-
-Deployments are direct uploads using Wrangler; the GitHub repository (`kevinmamaqi/personal-website`) is the source of truth but is not attached to Cloudflare's Git integration.
+`public/labs/flower-lampshades/` holds a generator for five 3D-printable lampshades, a browser renderer and the exported STL files. The [project note](https://kevinmamaqi.com/notes/flower-lampshades/) explains how the shades grow and what the renderer checks before it allows an export.
 
 ```bash
-bun add -d wrangler@latest   # one-time setup
-bun run pages:dev            # local Pages preview from dist/
-bun run pages:deploy         # deploys dist/ to the kevinmamaqi Pages project
+bun test public/labs/flower-lampshades/gen-v2/tests/
 ```
 
-If this site is later connected through Cloudflare's Git integration, use:
+Nothing has been physically printed yet. Camellia and Lily have walls that intersect, so the renderer blocks their export.
 
-- Root directory: `website`
-- Build command: `bun run build`
-- Build output directory: `dist`
-- Project name: `kevinmamaqi`
+## Deploy
 
-The stable Pages URL is `https://kevinmamaqi.pages.dev`. Custom-domain setup should point `kevinmamaqi.com` to the Pages project through Cloudflare Pages custom domains, not to an individual deployment hash URL.
+The site runs on Cloudflare Pages as a direct upload with Wrangler. The repository is not connected to Cloudflare's Git integration.
 
-## Project layout
-
-```
-website/
-├── public/              static assets copied verbatim
-│   ├── styles/
-│   │   ├── base.css     shared design tokens + page chrome (all pages)
-│   │   ├── note.css     note entity (articles under /notes/)
-│   │   └── deck.css     presentation entity (slide decks)
-│   ├── notes/           static note/presentation pages
-│   ├── avatar.svg
-│   ├── favicon.svg
-│   ├── _headers
-│   └── robots.txt
-├── src/
-│   ├── build.tsx        SSG entry: renders to dist/index.html
-│   ├── dev.tsx          Bun.serve() dev server
-│   ├── page.tsx         the frontpage (content + structure)
-│   ├── cv.tsx           the print-ready CV page at /cv/
-│   ├── cv-styles.css    CV screen and print styles
-│   ├── styles.css       frontpage-only styles (base.css is inlined ahead)
-│   └── template.ts      HTML document shell (head, meta, fonts)
-├── package.json
-└── tsconfig.json
+```bash
+bun run pages:dev      # local Pages preview of dist/
+bun run pages:deploy   # build and upload to the kevinmamaqi Pages project
 ```
 
-## Page entities
+## Earlier versions
 
-Every page type shares one design system. `public/styles/base.css` owns the tokens and chrome; the frontpage, notes, and presentations each layer their own entity stylesheet on top. New pages extend an entity stylesheet — tokens are never copied into a page.
-
-## CV
-
-`/cv/` is generated as a static page alongside the homepage. It uses the shared site header, while its own header includes a `Download CV` link that opens `/cv.pdf` in a new tab. The print stylesheet remains tuned for A4.
-
-Role names and dates are shared in `src/content/positioning.ts`. Writing entries live in `src/content/writing.json`; add a row there without changing the list component. Set `linkedin` on a locally hosted article to add an “Also on LinkedIn” link. Keep external article links until their source Markdown is available.
-
-The PDF and 1200×630 social card are committed static exports. To refresh them, build first, then run `scripts/render-cv.py` (WeasyPrint and PyMuPDF) or `scripts/render-social-card.py` (ImageMagick) with `--font-dir` pointing to the Google Fonts EB Garamond and Inter TTFs, named `EBGaramond.ttf` and `Inter.ttf`. The CV renderer accepts `--preview-dir` for page images. On Homebrew macOS, WeasyPrint may need `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib`.
-
-## Legacy sites
-
-Older implementations are archived on GitHub: `gatsby-kevinmamaqi`, `web`, `web_sapper`, and `simpleportfolio`. The live `kevinmamaqi.com` domain was moved to this Cloudflare Pages project on 2026-06-19; this folder is the canonical current implementation.
-
-## Design
-
-Warm paper, EB Garamond for display, Inter for body text and a vermilion flower mark. The homepage pairs a short introduction with an interactive sculpture, followed by selected work, a biography and experience, working method, writing and contact.
+Older implementations are archived on GitHub as `gatsby-kevinmamaqi`, `web`, `web_sapper` and `simpleportfolio`. This repository has served `kevinmamaqi.com` since June 2026.
