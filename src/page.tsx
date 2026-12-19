@@ -195,11 +195,10 @@ function About() {
     <section id="about" className="section">
       <div className="bio">
         <SectionHead index="02" title="About me" />
-        <p>I build engineering teams that get more capable over time. I focus on technical direction, ownership and the systems that let engineers make good decisions on their own.</p>
-        <p>At Eachlabs, that means building AI infrastructure at scale and rethinking how engineers and agents work together.</p>
+        <p>I build engineering teams that get more capable over time. At Eachlabs, that means AI infrastructure at scale and a new way for engineers and agents to work together.</p>
         <h3 className="writing-label">How I lead</h3>
         <ul className="work-points">{LEADERSHIP.map(point => <li key={point}>{point}</li>)}</ul>
-        <p>Outside work, I design objects for 3D printing. The shape at the top of this page grew from the same algorithm I use to make <a href={shades}>flower lampshades</a>.</p>
+        <p>Outside work, I design objects for 3D printing, like the <a href={shades}>flower lampshades</a> behind the shape at the top of this page.</p>
       </div>
       <div className="work-list">
         <h3 className="writing-label">Experience</h3>
