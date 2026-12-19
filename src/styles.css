@@ -229,6 +229,8 @@
   color: var(--muted);
   margin-top: 18px;
 }
+.bio .writing-label { margin: 34px 0 16px; }
+.bio .work-points + p { margin-top: 30px; }
 /* Leave the section heading in view when a link jumps to a role. */
 .work-item { scroll-margin-top: 104px; }
 .disclosure-head .work-summary { max-width: 48ch; margin-top: 10px; color: var(--ink); font-size: 15px; }

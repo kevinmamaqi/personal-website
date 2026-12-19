@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import { ThemeToggle } from "./theme-toggle.tsx";
-import { HEADLINE, LINKS, NAV, PROJECTS, RETINAL_PAPER } from "./content/positioning.ts";
+import { HEADLINE, LEADERSHIP, LINKS, NAV, PROJECTS, RETINAL_PAPER } from "./content/positioning.ts";
 import NOTES from "./content/writing.json";
 
 const SKILLS = [
@@ -114,7 +114,7 @@ function Hero() {
     <section className="hero">
       <div className="hero-intro">
         <p className="location">
-          <strong>Hands-on engineering manager</strong>
+          <strong>Engineering manager</strong>
           <span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
               <circle cx="12" cy="12" r="10" /><ellipse cx="12" cy="12" rx="4.6" ry="10" />
@@ -158,7 +158,7 @@ function PlatformArt() {
 const fede = "/notes/fede/images/fede-hero";
 const features = [
   {
-    title: "The Eachlabs platform", category: "AI infrastructure · Engineering manager, hands-on",
+    title: "The Eachlabs platform", category: "800+ models · Millions of AI jobs a month",
     href: "#eachlabs", arrow: "down" as const, art: <PlatformArt />,
   },
   {
@@ -195,7 +195,10 @@ function About() {
     <section id="about" className="section">
       <div className="bio">
         <SectionHead index="02" title="About me" />
-        <p>I studied industrial design in Zaragoza and product design at TU Delft. Now I lead engineering teams, and I still write code every day.</p>
+        <p>I build engineering teams that get more capable over time. I focus on technical direction, ownership and the systems that let engineers make good decisions on their own.</p>
+        <p>At Eachlabs, that means building AI infrastructure at scale and rethinking how engineers and agents work together.</p>
+        <h3 className="writing-label">How I lead</h3>
+        <ul className="work-points">{LEADERSHIP.map(point => <li key={point}>{point}</li>)}</ul>
         <p>Outside work, I design objects for 3D printing. The shape at the top of this page grew from the same algorithm I use to make <a href={shades}>flower lampshades</a>.</p>
       </div>
       <div className="work-list">
@@ -333,7 +336,7 @@ function Contact() {
     <section id="contact" className="section contact">
       <SectionHead index="05" title="Get in touch" />
       <div>
-        <p className="contact-lead">Hiring a Head of Engineering or a hands-on engineering lead?</p>
+        <p className="contact-lead">Hiring a Head of Engineering or an engineering lead?</p>
         <p className="contact-copy">I’m interested in teams building with or for agents.</p>
         <p className="contact-location">Barcelona · Remote-friendly · US time zone overlap</p>
         <a className="button" href={LINKS.linkedin} target="_blank" rel="noreferrer">Message me on LinkedIn <Arrow /></a>
