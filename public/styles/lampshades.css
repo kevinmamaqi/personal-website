@@ -18,7 +18,8 @@
   min-height: 0;
   aspect-ratio: auto;
   object-fit: cover;
-  background: #0c0c0e;
+  border-radius: 4px;
+  background: #0b0b0d;
 }
 
 .project-hero-main {
@@ -83,10 +84,14 @@
   border-left: 1px solid var(--line);
 }
 
-.growth-steps li > span {
-  color: var(--soft);
-  font-size: 12px;
-  font-weight: 650;
+/* Labels follow the homepage: monospace, with the signal colour for section
+   markers and muted ink for table headings. */
+.growth-steps li > span,
+.print-checks span {
+  color: var(--signal);
+  font: 400 12px/1.5 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
 }
 
 .growth-steps strong {
@@ -122,7 +127,8 @@
 
 .shade-grid img {
   width: 100%;
-  background: #0c0c0e;
+  border-radius: 4px;
+  background: #0b0b0d;
 }
 
 .shade-grid figcaption {
@@ -159,14 +165,6 @@
 .print-checks article:nth-child(even) {
   padding-left: 28px;
   border-left: 1px solid var(--line);
-}
-
-.print-checks span {
-  color: var(--soft);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: .06em;
-  text-transform: uppercase;
 }
 
 .print-checks h3 {
@@ -208,9 +206,9 @@
 }
 
 .estimate-table thead th {
-  color: var(--soft);
-  font-size: 11px;
-  letter-spacing: .06em;
+  color: var(--muted);
+  font: 400 11px/1.5 var(--mono);
+  letter-spacing: 0.055em;
   text-transform: uppercase;
 }
 
@@ -253,7 +251,7 @@
 
 .assembly-stack li:nth-child(2) {
   margin: 0 18px;
-  border-color: var(--warm);
+  border-color: var(--signal);
 }
 
 .assembly-stack li:nth-child(3) {
