@@ -32,10 +32,9 @@ export const TITLE = "Kevin Mamaqi Kapllani — Engineering Manager · Barcelona
 // How Kevin leads. Each line restates a claim already made in the CV, the
 // experience details or the Fede notes; add nothing here that they do not back.
 export const LEADERSHIP = [
-  "Grow engineers through structured 1:1s, clear expectations and code review as teaching.",
+  "Grow engineers: 1:1s, clear expectations, code review as teaching.",
   "Put the rules that matter into specs and checks, not advice.",
-  "Set the bar for maintainability through code review, simpler systems and practical architecture decisions.",
-  "Build the tools that raise the team's capacity. The harness our coding agents work in raised delivery throughput and deployment frequency.",
+  "Build the tools that raise the whole team's capacity.",
 ];
 export const REVIEW_NOTES = [
   "paper links for the 2026 research manuscripts",
