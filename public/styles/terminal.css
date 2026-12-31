@@ -153,7 +153,7 @@
 .term-ok { color: var(--term-gold); }
 .term-ok span { color: var(--term-green); }
 .term-note { margin-top: 16px !important; }
-.term-wish { color: var(--term-dim); }
+.term-wish { color: var(--term-dim); text-wrap: balance; }
 .term-sign { margin-top: 10px !important; color: var(--term-gold); }
 
 .term-status {
